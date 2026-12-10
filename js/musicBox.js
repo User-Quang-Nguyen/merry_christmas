@@ -610,6 +610,34 @@
     }
   }
 
+  /**
+   * Plays a playful short bell trill when tapping a surprise decoy card on the snow.
+   */
+  function playSurpriseBoop() {
+    if (!ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime + 0.01;
+    const notes = ['D6', 'B5', 'E6'];
+    for (let i = 0; i < notes.length; i++) {
+      const freq = NOTE_FREQ[notes[i]];
+      if (!freq) continue;
+      playMusicBoxTone(freq, now + i * 0.055, 0.38, 0.085, (i - 1) * 0.2, sfxGain);
+    }
+  }
+
+  /**
+   * Plays a warm two-tone chime when hanging a custom Chibi card onto the tree.
+   */
+  function playHangOrnament() {
+    if (!ctx || ctx.state !== 'running') return;
+    const now = ctx.currentTime + 0.01;
+    const notes = ['G5', 'C6', 'E6'];
+    for (let i = 0; i < notes.length; i++) {
+      const freq = NOTE_FREQ[notes[i]];
+      if (!freq) continue;
+      playMusicBoxTone(freq, now + i * 0.065, 0.75, 0.1, (i - 1) * 0.18, sfxGain);
+    }
+  }
+
   global.MusicBox = {
     tryAutoplay: tryAutoplay,
     start: start,
@@ -619,6 +647,8 @@
     playGiftOpenChime: playGiftOpenChime,
     playHoverTine: playHoverTine,
     playPickupSparkle: playPickupSparkle,
-    playFinaleSparkle: playFinaleSparkle
+    playFinaleSparkle: playFinaleSparkle,
+    playSurpriseBoop: playSurpriseBoop,
+    playHangOrnament: playHangOrnament
   };
 })(window);

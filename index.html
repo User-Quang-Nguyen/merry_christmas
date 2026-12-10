@@ -131,13 +131,21 @@
       <!-- Depth Layer 2: Distant & Mid-Forest Snowfall Canvas (behind the Hero Tree) -->
       <canvas id="snow-canvas" class="parallax-layer layer-snow-back" data-depth="0.026" aria-hidden="true"></canvas>
 
-      <!-- Depth Layer 2.5: Cozy Illuminated Wooden Cabin (right-side background, activates when CABIN_ART is present) -->
-      <div id="cabin-layer" class="parallax-layer layer-cabin hidden" data-depth="0.028" aria-hidden="true">
+      <!-- Depth Layer 2.5: Cozy Illuminated Wooden Cabin (hidden secret portal to Card Studio) -->
+      <div id="cabin-layer" class="parallax-layer layer-cabin hidden" data-depth="0.028">
         <div id="cabin-wrap" class="cabin-wrap">
-          <div class="cabin-snow-glow"></div>
-          <canvas id="smoke-canvas" class="smoke-canvas"></canvas>
-          <img id="cabin-img" src="" alt="" class="cabin-img" decoding="async" />
-          <div class="cabin-window-glow"></div>
+          <div class="cabin-snow-glow" aria-hidden="true"></div>
+          <canvas id="smoke-canvas" class="smoke-canvas" aria-hidden="true"></canvas>
+          <button
+            id="cabin-trigger"
+            type="button"
+            class="cabin-trigger"
+            aria-label="Ngôi nhà gỗ ấm áp — chạm để mở xưởng viết thiệp Chibi bí mật"
+            title="Ánh đèn bên trong dường như đang mời bạn ghé vào..."
+          >
+            <img id="cabin-img" src="" alt="Ngôi nhà gỗ nhỏ sáng đèn trong đêm tuyết" class="cabin-img" decoding="async" />
+          </button>
+          <div class="cabin-window-glow" aria-hidden="true"></div>
         </div>
       </div>
 
@@ -170,10 +178,10 @@
 
         <!-- Unified Coordinate Anchor locking Tree, Lantern & 6 Parcels to the Snowbank -->
         <div class="clearing-anchor">
-          <!-- Hero Painted Norway Spruce Christmas Tree + Real-Time Fairy Light Bloom Canvas -->
-          <div id="hero-tree-wrap" class="hero-tree-wrap" aria-hidden="true">
-            <div class="tree-back-aura"></div>
-            <div class="tree-snow-shadow"></div>
+          <!-- Hero Painted Norway Spruce Christmas Tree + Real-Time Fairy Light Bloom Canvas + User Ornaments -->
+          <div id="hero-tree-wrap" class="hero-tree-wrap">
+            <div class="tree-back-aura" aria-hidden="true"></div>
+            <div class="tree-snow-shadow" aria-hidden="true"></div>
             <img
               id="hero-tree-img"
               src="assets/scene/hero-christmas-tree.png"
@@ -182,7 +190,8 @@
               decoding="async"
               fetchpriority="high"
             />
-            <canvas id="tree-lights-canvas" class="tree-lights-canvas"></canvas>
+            <canvas id="tree-lights-canvas" class="tree-lights-canvas" aria-hidden="true"></canvas>
+            <div id="tree-ornaments" class="tree-ornaments" aria-label="Thiệp Chibi treo trên cây thông"></div>
           </div>
 
           <!-- Weathered Brass Oil Lantern Prop resting on left snowbank -->
@@ -305,6 +314,46 @@
               />
             </button>
           </div>
+
+          <!-- Ground-Scattered Cards (some openable, some playful surprises) -->
+          <div class="ground-cards-layer" role="group" aria-label="Những tấm thiệp nhỏ rơi trên bãi tuyết">
+            <button type="button" class="ground-card ground-card--1" data-ground-id="g1" data-theme="midnight-star" aria-label="Nhặt bưu thiếp đêm sao rơi trên tuyết">
+              <span class="gc-shadow" aria-hidden="true"></span>
+              <span class="gc-paper" aria-hidden="true">
+                <span class="gc-fold"></span>
+                <span class="gc-seal"></span>
+              </span>
+            </button>
+            <button type="button" class="ground-card ground-card--2" data-ground-id="g2" data-theme="wax-crimson" aria-label="Chạm vào phong bì đỏ nhỏ trên tuyết">
+              <span class="gc-shadow" aria-hidden="true"></span>
+              <span class="gc-paper" aria-hidden="true">
+                <span class="gc-fold"></span>
+                <span class="gc-seal"></span>
+              </span>
+            </button>
+            <button type="button" class="ground-card ground-card--3" data-ground-id="g3" data-theme="pine-kraft" aria-label="Mở lá thư giấy kraft trên tuyết">
+              <span class="gc-shadow" aria-hidden="true"></span>
+              <span class="gc-paper" aria-hidden="true">
+                <span class="gc-fold"></span>
+                <span class="gc-seal"></span>
+              </span>
+            </button>
+            <button type="button" class="ground-card ground-card--4" data-ground-id="g4" data-theme="midnight-star" aria-label="Chạm vào tấm thiệp nhỏ phủ tuyết">
+              <span class="gc-shadow" aria-hidden="true"></span>
+              <span class="gc-paper" aria-hidden="true">
+                <span class="gc-fold"></span>
+                <span class="gc-seal"></span>
+              </span>
+            </button>
+            <button type="button" class="ground-card ground-card--5" data-ground-id="g5" data-theme="royal-velvet" aria-label="Mở tấm thiệp nhung đỏ gần ngôi nhà gỗ">
+              <span class="gc-shadow" aria-hidden="true"></span>
+              <span class="gc-paper" aria-hidden="true">
+                <span class="gc-fold"></span>
+                <span class="gc-seal"></span>
+              </span>
+            </button>
+            <div id="ground-toast" class="ground-toast hidden" role="status" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 
@@ -338,7 +387,7 @@
   >
     <div class="modal-backdrop"></div>
 
-    <article class="christmas-letter" aria-label="Lá thư Giáng Sinh và món quà của bạn">
+    <article id="christmas-letter" class="christmas-letter" data-theme="wax-crimson" aria-label="Lá thư Giáng Sinh và món quà của bạn">
       <!-- Inner Double Postal Ruled Frame -->
       <div class="letter-postal-border" aria-hidden="true"></div>
 
@@ -365,7 +414,7 @@
             </svg>
             <img id="gift-image" class="gift-image" src="" alt="Món quà Giáng Sinh dành tặng bạn" />
           </div>
-          <p class="keepsake-kicker">MÓN QUÀ TRONG GÓI NHỎ</p>
+          <p id="keepsake-kicker" class="keepsake-kicker">MÓN QUÀ TRONG GÓI NHỎ</p>
           <h2 id="gift-name" class="gift-name">Món Quà Đêm Đông</h2>
           <p id="gift-description" class="gift-description"></p>
         </div>
@@ -373,9 +422,9 @@
         <!-- Right / Bottom Plate: Handwritten & Literary Vietnamese Christmas Letter -->
         <div class="letter-epistle-column">
           <div class="letter-postmark">
-            <span>24 · XII · ĐÊM GIÁNG SINH</span>
+            <span id="postmark-left">24 · XII · ĐÊM GIÁNG SINH</span>
             <span class="postmark-dot" aria-hidden="true"></span>
-            <span>BƯU THIẾP RỪNG THÔNG</span>
+            <span id="postmark-right">BƯU THIẾP RỪNG THÔNG</span>
           </div>
 
           <p id="letter-salutation" class="letter-salutation">Gửi bạn thương mến,</p>
@@ -383,8 +432,8 @@
           <blockquote id="gift-wish" class="gift-wish"></blockquote>
 
           <div class="letter-signoff">
-            <span class="signoff-line">Thương chúc bạn một mùa Noel bình yên &amp; diệu kỳ,</span>
-            <span class="signoff-mark">Từ khu rừng tuyết đêm</span>
+            <span id="signoff-line" class="signoff-line">Thương chúc bạn một mùa Noel bình yên &amp; diệu kỳ,</span>
+            <span id="signoff-mark" class="signoff-mark">Từ khu rừng tuyết đêm</span>
           </div>
 
           <div class="letter-actions">
@@ -394,6 +443,14 @@
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
               </svg>
               <span>Sao chép lời chúc</span>
+            </button>
+
+            <button id="download-card-btn" class="letter-btn letter-btn--outline hidden" type="button">
+              <span>Tải ảnh thiệp (PNG)</span>
+            </button>
+
+            <button id="remove-card-btn" class="letter-btn letter-btn--outline hidden" type="button">
+              <span>Gỡ khỏi cây</span>
             </button>
 
             <button id="another-gift-btn" class="letter-btn letter-btn--crimson" type="button">
@@ -416,14 +473,103 @@
     </article>
   </div>
 
+  <!-- Secret Cabin Card & Chibi Studio Modal -->
+  <div
+    id="studio-modal"
+    class="gift-modal studio-modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="studio-title"
+  >
+    <div class="modal-backdrop"></div>
+    <article class="christmas-letter studio-card" data-theme="wax-crimson">
+      <div class="letter-postal-border" aria-hidden="true"></div>
+      <button id="close-studio-btn" class="letter-close-btn" type="button" aria-label="Đóng xưởng thiệp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+
+      <div class="studio-header">
+        <p class="studio-eyebrow">XƯỞNG THIỆP BÍ MẬT TRONG NHÀ GỖ</p>
+        <h2 id="studio-title" class="studio-title">Tạo Thiệp Chibi Treo Cây Thông</h2>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Live Postcard + Chibi Portrait Preview -->
+        <div class="studio-preview-col">
+          <div id="studio-preview-card" class="studio-preview-card" data-theme="wax-crimson">
+            <img id="studio-preview-img" class="studio-preview-img" src="" alt="Ảnh chân dung phong cách Chibi" />
+            <p id="studio-preview-wish" class="studio-preview-wish"></p>
+            <span id="studio-preview-sender" class="studio-preview-sender"></span>
+          </div>
+          <p class="studio-hint">Ảnh upload được xử lý Chibi ngay trên trình duyệt của bạn.</p>
+        </div>
+
+        <!-- Controls -->
+        <div class="studio-controls-col">
+          <div class="studio-field">
+            <span class="studio-label">1. Chọn mẫu thiệp</span>
+            <div id="studio-theme-list" class="studio-pills"></div>
+          </div>
+
+          <div class="studio-field">
+            <span class="studio-label">2. Chọn khung Chibi Noel &amp; tải ảnh lên</span>
+            <div id="studio-costume-list" class="studio-pills"></div>
+            <div class="studio-upload-row">
+              <label class="letter-btn letter-btn--outline studio-upload-btn" for="studio-photo-input">
+                <span>Chọn ảnh chân dung</span>
+                <input id="studio-photo-input" type="file" accept="image/*" hidden />
+              </label>
+              <label class="studio-slider-wrap">
+                <span>Độ nét Chibi</span>
+                <input id="studio-intensity" type="range" min="15" max="100" value="70" />
+              </label>
+            </div>
+          </div>
+
+          <div class="studio-field">
+            <label class="studio-label" for="studio-sender">3. Tên người gửi</label>
+            <input id="studio-sender" class="studio-input" type="text" maxlength="40" placeholder="Ví dụ: Quang gửi tặng bạn" />
+          </div>
+
+          <div class="studio-field">
+            <label class="studio-label" for="studio-wish">4. Lời chúc Giáng Sinh</label>
+            <textarea id="studio-wish" class="studio-textarea" rows="3" maxlength="200" placeholder="Viết lời chúc ấm áp của bạn..."></textarea>
+          </div>
+
+          <p id="studio-limit-note" class="studio-limit-note hidden">
+            Cây thông đã đủ 8 thiệp treo rồi — hãy bấm vào 1 thiệp trên cây để gỡ bớt trước nhé!
+          </p>
+
+          <div class="studio-actions">
+            <button id="studio-drag-btn" class="letter-btn letter-btn--crimson" type="button">
+              <span>Kéo lên cây thông</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Floating Drag-and-Drop Ornament Proxy -->
+  <div id="drag-proxy" class="drag-proxy hidden" data-theme="wax-crimson" aria-hidden="true">
+    <span class="ornament-hook"></span>
+    <img src="" alt="" />
+    <span class="drag-proxy-tip">Thả lên tán thông</span>
+  </div>
+
   <!-- Optional GSAP 3 for silky timeline choreography (app.js includes graceful native fallback if offline) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <!-- Asset Manifest, Audio, Data, Character Rig, Sky Ambience & Core Choreography -->
+  <!-- Asset Manifest, Audio, Data, Character Rig, Sky Ambience, Chibi Studio & Core Choreography -->
   <script src="js/artManifest.js" defer></script>
   <script src="js/musicBox.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/santa.js" defer></script>
   <script src="js/sky.js" defer></script>
+  <script src="js/chibiStylizer.js" defer></script>
+  <script src="js/treeCards.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>
