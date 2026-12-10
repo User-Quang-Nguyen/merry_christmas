@@ -1,0 +1,1922 @@
+/* ==========================================================================
+   "A Little Christmas Miracle" — Concept 1: The Woodland Clearing
+   Art Direction Palette:
+     #071322 (Midnight Winter Sky)
+     #123D32 (Deep Alpine Pine)
+     #B5373D (Velvet Crimson)
+     #E7BD73 (Antique Warm Gold)
+     #F5EFE3 (Ivory Parchment & Moonlit Snow)
+   ========================================================================== */
+
+:root {
+  --c-midnight: #071322;
+  --c-midnight-deep: #040b14;
+  --c-pine: #123d32;
+  --c-pine-dark: #0b261f;
+  --c-crimson: #b5373d;
+  --c-crimson-deep: #8e262b;
+  --c-gold: #e7bd73;
+  --c-gold-light: #f7dfb0;
+  --c-ivory: #f5efe3;
+  --c-ivory-warm: #ebe1cf;
+  --c-ink: #1b1512;
+  --c-ink-muted: #56493e;
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-script: 'Oooh Baby', cursive;
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--c-midnight);
+  color: var(--c-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+.sr-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   1. Floating Antique Brass & Midnight Lacquer Music-Box Control
+   ========================================================================== */
+.music-toggle {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  background-color: #091729;
+  color: var(--c-ivory);
+  border: 1px solid rgba(231, 189, 115, 0.46);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow:
+    0 8px 24px rgba(4, 11, 20, 0.65),
+    inset 0 0 0 1px rgba(231, 189, 115, 0.12);
+  transition:
+    border-color 240ms var(--ease-gentle),
+    background-color 240ms var(--ease-gentle),
+    box-shadow 240ms var(--ease-gentle),
+    color 240ms var(--ease-gentle);
+}
+
+.music-toggle:hover {
+  background-color: #0e223b;
+  border-color: var(--c-gold);
+  box-shadow:
+    0 10px 28px rgba(4, 11, 20, 0.78),
+    0 0 18px rgba(231, 189, 115, 0.25);
+}
+
+.music-toggle:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 3px;
+}
+
+.music-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  color: var(--c-gold);
+}
+
+.icon-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.music-toggle.is-playing .icon-sound-off {
+  display: none;
+}
+
+.music-toggle.is-muted .icon-sound-on {
+  display: none;
+}
+
+.music-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.music-bars span {
+  display: block;
+  width: 2px;
+  height: 3px;
+  border-radius: 1px;
+  background-color: var(--c-gold);
+  opacity: 0.4;
+  transition: height 200ms ease, opacity 200ms ease;
+}
+
+.music-toggle.is-playing .music-bars span {
+  opacity: 0.95;
+  animation: chimePulse 1.1s ease-in-out infinite alternate;
+}
+
+.music-toggle.is-playing .music-bars span:nth-child(2) {
+  animation-delay: 0.22s;
+}
+
+.music-toggle.is-playing .music-bars span:nth-child(3) {
+  animation-delay: 0.44s;
+}
+
+@keyframes chimePulse {
+  0% {
+    height: 3px;
+  }
+  100% {
+    height: 12px;
+  }
+}
+
+/* ==========================================================================
+   2. Cinematic Welcome Veil (Autoplay Gesture Gate)
+   ========================================================================== */
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: rgba(7, 19, 34, 0.88);
+  animation: veilFadeIn 420ms var(--ease-gentle) forwards;
+}
+
+@keyframes veilFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.welcome-content {
+  position: relative;
+  max-width: 520px;
+  width: 100%;
+  padding: 42px 36px 36px;
+  text-align: center;
+  background-color: #081627;
+  border: 1px solid rgba(231, 189, 115, 0.42);
+  box-shadow:
+    0 28px 70px rgba(3, 8, 15, 0.85),
+    inset 0 0 0 6px #081627,
+    inset 0 0 0 7px rgba(231, 189, 115, 0.18);
+}
+
+.welcome-star-crest {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+}
+
+.welcome-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--c-gold);
+  margin-bottom: 10px;
+}
+
+.welcome-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--c-ivory);
+  margin-bottom: 14px;
+}
+
+.welcome-title em {
+  font-style: italic;
+  color: var(--c-gold-light);
+}
+
+.welcome-subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 300;
+  line-height: 1.65;
+  color: rgba(245, 239, 227, 0.82);
+  margin-bottom: 28px;
+}
+
+.welcome-subtitle em {
+  font-style: italic;
+  color: var(--c-gold);
+}
+
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.heirloom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 26px;
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    background-color 220ms var(--ease-gentle),
+    border-color 220ms var(--ease-gentle),
+    box-shadow 220ms var(--ease-gentle),
+    color 220ms var(--ease-gentle);
+}
+
+.heirloom-btn--gold {
+  background-color: var(--c-gold);
+  color: var(--c-midnight);
+  border: 1px solid var(--c-gold-light);
+  box-shadow: 0 8px 26px rgba(231, 189, 115, 0.28);
+}
+
+.heirloom-btn--gold:hover {
+  background-color: var(--c-gold-light);
+  box-shadow: 0 10px 32px rgba(231, 189, 115, 0.44);
+}
+
+.heirloom-btn:focus-visible,
+.welcome-quiet-link:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 3px;
+}
+
+.btn-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.welcome-quiet-link {
+  background: none;
+  border: none;
+  color: rgba(245, 239, 227, 0.64);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.welcome-quiet-link:hover {
+  color: var(--c-gold);
+}
+
+/* ==========================================================================
+   3. Multi-Layer Parallax Cinema Viewport & Camera Rig
+   ========================================================================== */
+.miracle-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--c-midnight);
+}
+
+.camera-rig {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  transform-origin: 50% 56%;
+}
+
+.parallax-layer {
+  will-change: transform;
+}
+
+/* Layer 1: Midnight Forest Backdrop */
+.layer-backdrop {
+  position: absolute;
+  inset: -4.5%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.backdrop-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  display: block;
+  filter: brightness(0.92) contrast(1.03);
+}
+
+.clearing-ambient-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: min(76vw, 960px);
+  height: min(56vh, 520px);
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at 50% 62%,
+    rgba(231, 189, 115, 0.24) 0%,
+    rgba(231, 189, 115, 0.09) 42%,
+    rgba(7, 19, 34, 0) 74%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: clearingBreath 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes clearingBreath {
+  0% {
+    opacity: 0.82;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Layer 1.5: Full Moon, Soft Moonlight Glow, Drifting Night Clouds & Sleigh Canvas */
+.layer-sky {
+  position: absolute;
+  inset: -2%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sky-moon {
+  position: absolute;
+  left: clamp(235px, 19.2vw, 380px);
+  top: clamp(78px, 12.2vh, 138px);
+  width: clamp(92px, 7.8vw, 144px);
+  aspect-ratio: 1 / 1;
+  z-index: 1;
+}
+
+.moon-aura {
+  position: absolute;
+  inset: -115%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(245, 239, 227, 0.34) 0%,
+    rgba(218, 228, 242, 0.16) 28%,
+    rgba(162, 192, 224, 0.06) 54%,
+    rgba(7, 19, 34, 0) 76%
+  );
+  mix-blend-mode: screen;
+  animation: moonGlowPulse 9s ease-in-out infinite alternate;
+}
+
+@keyframes moonGlowPulse {
+  0% {
+    opacity: 0.84;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.moon-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 26px rgba(245, 239, 227, 0.38));
+}
+
+.sky-clouds {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sky-cloud {
+  position: absolute;
+  height: auto;
+  display: block;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.sky-cloud--1 {
+  top: clamp(44px, 9.5vh, 118px);
+  left: -34%;
+  width: clamp(260px, 32vw, 560px);
+  opacity: 0.56;
+  animation: cloudDriftSlow 96s linear infinite;
+  animation-delay: -26s;
+}
+
+.sky-cloud--2 {
+  top: clamp(96px, 18vh, 210px);
+  left: -38%;
+  width: clamp(300px, 36vw, 620px);
+  opacity: 0.42;
+  animation: cloudDriftSlow 124s linear infinite;
+  animation-delay: -78s;
+}
+
+.sky-cloud--3 {
+  top: clamp(24px, 5vh, 72px);
+  left: -30%;
+  width: clamp(220px, 26vw, 460px);
+  opacity: 0.38;
+  animation: cloudDriftSlow 142s linear infinite;
+  animation-delay: -102s;
+}
+
+@keyframes cloudDriftSlow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(145vw, 0, 0);
+  }
+}
+
+.sky-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Layer 2: Distant & Mid Snowfall Canvas (behind hero tree) */
+.layer-snow-back {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Layer 2.5: Cozy Illuminated Wooden Cabin (right-side snowy knoll) */
+.layer-cabin {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.cabin-wrap {
+  position: absolute;
+  right: clamp(4%, 9.5vw, 13%);
+  bottom: clamp(27%, 31.5vh, 36.5%);
+  width: clamp(150px, 16.5vw, 275px);
+  pointer-events: none;
+}
+
+.cabin-img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
+  z-index: 2;
+  filter: drop-shadow(0 0 14px rgba(231, 189, 115, 0.16));
+}
+
+.cabin-snow-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -14%;
+  width: 155%;
+  height: 46%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(231, 189, 115, 0.36) 0%,
+    rgba(231, 189, 115, 0.14) 44%,
+    rgba(7, 19, 34, 0) 76%
+  );
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+
+.cabin-window-glow {
+  position: absolute;
+  left: 52%;
+  top: 62%;
+  width: 78%;
+  height: 48%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 132, 0.32) 0%,
+    rgba(231, 189, 115, 0.10) 48%,
+    rgba(231, 189, 115, 0) 74%
+  );
+  mix-blend-mode: screen;
+  z-index: 3;
+  animation: cabinWarmth 4.6s ease-in-out infinite alternate;
+}
+
+@keyframes cabinWarmth {
+  0% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.smoke-canvas {
+  position: absolute;
+  left: var(--chimney-x, 26%);
+  bottom: var(--chimney-y, 82%);
+  width: 96px;
+  height: 175px;
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Editorial Postcard Masthead */
+.postcard-masthead {
+  position: absolute;
+  top: clamp(16px, 2.8vh, 36px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  width: min(88vw, 680px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.masthead-ornament {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.ornament-rule {
+  display: block;
+  width: 44px;
+  height: 1px;
+  background-color: rgba(231, 189, 115, 0.55);
+}
+
+.ornament-star {
+  width: 14px;
+  height: 14px;
+}
+
+.masthead-eyebrow {
+  font-family: var(--font-sans);
+  font-size: clamp(0.62rem, 0.78vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  color: var(--c-gold);
+  margin-bottom: 4px;
+  text-shadow: 0 2px 10px rgba(4, 11, 20, 0.9);
+}
+
+.masthead-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.05rem, 3.6vw, 3.3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--c-ivory);
+  text-shadow:
+    0 4px 22px rgba(4, 11, 20, 0.92),
+    0 0 32px rgba(231, 189, 115, 0.22);
+  margin-bottom: 6px;
+}
+
+.masthead-title em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--c-gold-light);
+}
+
+.masthead-subtitle {
+  font-family: var(--font-sans);
+  font-size: clamp(0.78rem, 0.98vw, 0.92rem);
+  font-weight: 300;
+  line-height: 1.45;
+  color: rgba(245, 239, 227, 0.86);
+  max-width: 540px;
+  margin: 0 auto;
+  text-shadow: 0 2px 12px rgba(4, 11, 20, 0.95);
+  transition: opacity 700ms var(--ease-gentle), transform 700ms var(--ease-cinematic);
+}
+
+body.is-finale .masthead-subtitle {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  margin-top: 0;
+  transform: translateY(-6px);
+}
+
+.masthead-finale {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(0.98rem, 1.28vw, 1.24rem);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--c-gold-light);
+  max-width: 600px;
+  margin: 4px auto 0;
+  text-shadow:
+    0 2px 14px rgba(4, 11, 20, 0.96),
+    0 0 24px rgba(231, 189, 115, 0.34);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 950ms var(--ease-gentle), transform 950ms var(--ease-cinematic);
+}
+
+.masthead-finale.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   4. Woodland Clearing Stage: Snowdrift, Hero Tree, Lantern & 6 Parcels
+   ========================================================================== */
+.clearing-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.snowdrift-ground {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -3.5%;
+  height: clamp(175px, 28vh, 315px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.snowdrift-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  filter: brightness(0.96);
+}
+
+.snowdrift-warm-spill {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: min(74vw, 760px);
+  height: 75%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    rgba(231, 189, 115, 0.34) 0%,
+    rgba(231, 189, 115, 0.12) 48%,
+    rgba(231, 189, 115, 0) 78%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Unified Coordinate Anchor keeping Tree, Lantern, and Parcels locked together */
+.clearing-anchor {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(22px, 3vh, 38px);
+  transform: translateX(-50%);
+  width: min(92vw, 880px);
+  height: min(79vh, 840px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Hero Painted Christmas Tree */
+.hero-tree-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 8.5%;
+  transform: translateX(-50%);
+  height: 90.5%;
+  aspect-ratio: 732 / 1027;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.tree-back-aura {
+  position: absolute;
+  inset: 6% -14% 4% -14%;
+  background: radial-gradient(
+    ellipse at 50% 54%,
+    rgba(231, 189, 115, 0.26) 0%,
+    rgba(231, 189, 115, 0.09) 46%,
+    rgba(7, 19, 34, 0) 74%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tree-snow-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -2.2%;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(11, 27, 44, 0.62) 0%,
+    rgba(18, 42, 64, 0.28) 55%,
+    rgba(18, 42, 64, 0) 80%
+  );
+  z-index: 1;
+}
+
+.hero-tree-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  z-index: 2;
+  filter: drop-shadow(0 14px 28px rgba(4, 11, 20, 0.58));
+}
+
+.tree-lights-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* Weathered Brass Oil Lantern Prop — glowing beside Tiny Santa's log bench */
+.lantern-prop {
+  position: absolute;
+  left: -5.2%;
+  bottom: 11.8%;
+  width: clamp(50px, 5vw, 68px);
+  aspect-ratio: 287 / 560;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.lantern-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  z-index: 2;
+  filter: drop-shadow(0 8px 14px rgba(7, 19, 34, 0.62));
+}
+
+.lantern-snow-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -7%;
+  transform: translateX(-50%);
+  width: 125%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(9, 24, 40, 0.58) 0%,
+    rgba(231, 189, 115, 0.22) 52%,
+    rgba(9, 24, 40, 0) 78%
+  );
+  z-index: 1;
+}
+
+.lantern-flame-halo {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 240%;
+  height: 130%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 222, 148, 0.48) 0%,
+    rgba(231, 189, 115, 0.18) 44%,
+    rgba(231, 189, 115, 0) 74%
+  );
+  mix-blend-mode: screen;
+  z-index: 3;
+  animation: lanternFlicker 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes lanternFlicker {
+  0% {
+    opacity: 0.78;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+  100% {
+    opacity: 0.86;
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+}
+
+/* ==========================================================================
+   5. Organic Asymmetric Cluster of 6 Unique Painterly Gift Parcels + Tiny Santa
+   ========================================================================== */
+.parcels-cluster {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  --santa-h: 0.19;
+}
+
+/* Tiny Santa's Wooden Log Bench & Animated Character Layer */
+.santa-log {
+  position: absolute;
+  left: 4.5%;
+  bottom: 10.5%;
+  width: clamp(92px, 9.6vw, 134px);
+  pointer-events: none;
+  z-index: 120;
+}
+
+.santa-log-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -8%;
+  width: 108%;
+  height: 28%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(7, 19, 34, 0.62) 0%,
+    rgba(14, 34, 54, 0.24) 55%,
+    rgba(14, 34, 54, 0) 80%
+  );
+  z-index: 0;
+}
+
+.santa-log-img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
+  z-index: 1;
+  filter: drop-shadow(0 6px 12px rgba(6, 15, 28, 0.56));
+}
+
+.santa-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 200;
+}
+
+.santa-canvas {
+  display: block;
+}
+
+.gift-box {
+  position: absolute;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: rotate(var(--rest-tilt, 0deg));
+  transform-origin: 50% 82%;
+  transition:
+    transform 320ms var(--ease-cinematic),
+    filter 320ms var(--ease-gentle);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gift-box:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.parcel-img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  display: block;
+  z-index: 2;
+  filter: drop-shadow(0 8px 14px rgba(7, 19, 34, 0.52));
+  transition: filter 320ms var(--ease-gentle);
+}
+
+/* Physical snow-hollow contact shadow beneath each parcel */
+.parcel-snow-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -5%;
+  transform: translateX(-50%);
+  width: 96%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(9, 23, 39, 0.64) 0%,
+    rgba(16, 38, 60, 0.28) 54%,
+    rgba(16, 38, 60, 0) 78%
+  );
+  z-index: 0;
+  pointer-events: none;
+  transition:
+    transform 320ms var(--ease-cinematic),
+    opacity 320ms var(--ease-gentle);
+}
+
+/* Warm golden miracle rim aura on hover / opening */
+.parcel-golden-aura {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(247, 223, 176, 0.56) 0%,
+    rgba(231, 189, 115, 0.22) 45%,
+    rgba(231, 189, 115, 0) 72%
+  );
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-gentle), transform 320ms var(--ease-cinematic);
+}
+
+.gift-box:hover,
+.gift-box.is-highlighted {
+  transform: translateY(-8px) scale(1.048) rotate(var(--hover-tilt, 0deg));
+  z-index: 1200 !important;
+}
+
+.gift-box:hover .parcel-golden-aura,
+.gift-box:focus-visible .parcel-golden-aura,
+.gift-box.is-highlighted .parcel-golden-aura,
+.gift-box.is-selected .parcel-golden-aura {
+  opacity: 1;
+}
+
+.gift-box:hover .parcel-img,
+.gift-box.is-highlighted .parcel-img {
+  filter:
+    drop-shadow(0 14px 22px rgba(7, 19, 34, 0.58))
+    drop-shadow(0 0 18px rgba(231, 189, 115, 0.58));
+}
+
+.gift-box:hover .parcel-snow-shadow,
+.gift-box.is-highlighted .parcel-snow-shadow {
+  transform: translateX(-50%) scale(0.88);
+  opacity: 0.72;
+}
+
+/* Delivery Lock & Independent Gift Lifecycle States */
+body.is-delivering .gift-box {
+  cursor: default;
+}
+
+body.is-delivering .gift-box:not(.is-selected):hover {
+  transform: rotate(var(--rest-tilt, 0deg));
+}
+
+body.is-delivering .gift-box:not(.is-selected):hover .parcel-golden-aura {
+  opacity: 0;
+}
+
+body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
+  filter: drop-shadow(0 8px 14px rgba(7, 19, 34, 0.52));
+}
+
+.gift-box.is-selected {
+  transform: translateY(-6px) scale(1.06) rotate(var(--hover-tilt, 0deg));
+  z-index: 1150 !important;
+}
+
+.gift-box.is-selected .parcel-golden-aura {
+  transform: scale(1.28);
+}
+
+.gift-box.is-selected .parcel-img {
+  filter:
+    brightness(1.1)
+    drop-shadow(0 12px 20px rgba(7, 19, 34, 0.56))
+    drop-shadow(0 0 26px rgba(247, 223, 176, 0.85));
+}
+
+/* Permanently removed from the snowbank while remaining gifts keep their exact coordinates */
+.gift-box.is-picked,
+.gift-box.is-delivered {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Organic 2-Depth Positions around Tree Base (No rigid horizontal line!) */
+/* Back-Left Tier: Tall Alpine Emerald Velvet */
+.parcel--5 {
+  left: 15.8%;
+  bottom: 11.4%;
+  width: clamp(82px, 8.5vw, 118px);
+  z-index: 6;
+  --rest-tilt: -2.2deg;
+  --hover-tilt: -0.5deg;
+}
+
+/* Mid-Left Tier: Deep Pine & Champagne Gold Brocade */
+.parcel--3 {
+  left: 33.4%;
+  bottom: 12.8%;
+  width: clamp(94px, 9.8vw, 136px);
+  z-index: 6;
+  --rest-tilt: 1.6deg;
+  --hover-tilt: 0deg;
+}
+
+/* Mid-Right Tier: Cozy Ivory Linen & Brass Jingle Bells */
+.parcel--6 {
+  left: 57.6%;
+  bottom: 11.2%;
+  width: clamp(90px, 9.4vw, 130px);
+  z-index: 6;
+  --rest-tilt: -1.5deg;
+  --hover-tilt: 0.6deg;
+}
+
+/* Front-Left Foreground: Velvet Crimson Cube */
+.parcel--1 {
+  left: 23.8%;
+  bottom: 1.4%;
+  width: clamp(94px, 9.8vw, 136px);
+  z-index: 8;
+  --rest-tilt: 1.8deg;
+  --hover-tilt: 0deg;
+}
+
+/* Front-Center Hero Foreground: Wide Heirloom Antique-Gold Damask */
+.parcel--4 {
+  left: 43.8%;
+  bottom: 0.6%;
+  width: clamp(112px, 11.6vw, 162px);
+  z-index: 9;
+  --rest-tilt: -1deg;
+  --hover-tilt: 0.4deg;
+}
+
+/* Front-Right Foreground: Vintage Ivory Parchment & Red Wax Seal */
+.parcel--2 {
+  left: 68.6%;
+  bottom: 3.2%;
+  width: clamp(100px, 10.4vw, 144px);
+  z-index: 8;
+  --rest-tilt: 2.4deg;
+  --hover-tilt: 0.8deg;
+}
+
+/* Magical Gift-Opening Animation States (.opening & .opened) */
+.gift-box.opening {
+  z-index: 18 !important;
+  animation: parcelMiracleTremble 620ms var(--ease-cinematic) forwards;
+}
+
+.gift-box.opening .parcel-golden-aura {
+  opacity: 1;
+  transform: scale(1.45);
+}
+
+.gift-box.opening .parcel-img {
+  filter:
+    brightness(1.16)
+    drop-shadow(0 0 28px rgba(247, 223, 176, 0.92))
+    drop-shadow(0 0 54px rgba(231, 189, 115, 0.75));
+}
+
+.gift-box.opened {
+  opacity: 0.92;
+  transform: translateY(-4px) scale(1.02);
+}
+
+@keyframes parcelMiracleTremble {
+  0% {
+    transform: translateY(-6px) scale(1.04) rotate(0deg);
+  }
+  18% {
+    transform: translateY(-8px) scale(1.06) rotate(-3.2deg);
+  }
+  36% {
+    transform: translateY(-10px) scale(1.07) rotate(3.2deg);
+  }
+  54% {
+    transform: translateY(-12px) scale(1.09) rotate(-2.2deg);
+  }
+  74% {
+    transform: translateY(-15px) scale(1.12) rotate(1.4deg);
+  }
+  100% {
+    transform: translateY(-18px) scale(1.14) rotate(0deg);
+  }
+}
+
+/* ==========================================================================
+   6. Foreground Pine Boughs Frame, FX Canvas, Vignette & Caption
+   ========================================================================== */
+.layer-fg-boughs {
+  position: absolute;
+  inset: -2%;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.fg-bough {
+  position: absolute;
+  top: 0;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 30px rgba(4, 10, 18, 0.72));
+}
+
+.fg-bough--left {
+  left: 0;
+  width: clamp(175px, 20.5vw, 345px);
+}
+
+.fg-bough--right {
+  right: 0;
+  width: clamp(175px, 20.5vw, 345px);
+}
+
+.layer-fx-front {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.delivery-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.delivery-flyer {
+  position: fixed;
+  object-fit: contain;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+  filter: drop-shadow(0 16px 28px rgba(7, 19, 34, 0.6)) drop-shadow(0 0 24px rgba(231, 189, 115, 0.65));
+}
+
+.cinema-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  pointer-events: none;
+  box-shadow: inset 0 0 130px rgba(4, 10, 18, 0.62);
+}
+
+.postcard-caption {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.postcard-caption span {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(245, 239, 227, 0.92);
+  text-shadow:
+    0 1px 6px rgba(4, 11, 20, 0.95),
+    0 2px 14px rgba(4, 11, 20, 0.88);
+}
+
+/* ==========================================================================
+   7. Personalized Christmas Letter & Keepsake Postcard (#gift-modal)
+   ========================================================================== */
+.gift-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3vw, 32px);
+  overflow-y: auto;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(5, 13, 24, 0.82);
+  animation: veilFadeIn 360ms var(--ease-gentle) forwards;
+}
+
+.christmas-letter {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 850px);
+  background-color: var(--c-ivory);
+  color: var(--c-ink);
+  padding: clamp(28px, 4vw, 46px) clamp(22px, 4vw, 48px) clamp(26px, 3.6vw, 42px);
+  border-radius: 3px;
+  box-shadow:
+    0 32px 84px rgba(3, 8, 15, 0.86),
+    0 0 44px rgba(231, 189, 115, 0.22);
+  animation: letterUnfold 560ms var(--ease-cinematic) forwards;
+}
+
+@keyframes letterUnfold {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Tactile double ruled antique-gold & crimson postal border */
+.letter-postal-border {
+  position: absolute;
+  inset: 11px;
+  border: 1px solid rgba(181, 55, 61, 0.34);
+  pointer-events: none;
+}
+
+.letter-postal-border::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(231, 189, 115, 0.72);
+}
+
+/* Embossed Crimson & Gold Wax Seal Crest */
+.letter-wax-crest {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62px;
+  height: 62px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.wax-seal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(27, 21, 18, 0.34));
+}
+
+.letter-close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--c-ink-muted);
+  border: 1px solid rgba(86, 73, 62, 0.28);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.letter-close-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.letter-close-btn:hover {
+  color: var(--c-crimson);
+  border-color: var(--c-crimson);
+  background-color: rgba(181, 55, 61, 0.06);
+}
+
+.letter-close-btn:focus-visible {
+  outline: 2px solid var(--c-crimson);
+  outline-offset: 2px;
+}
+
+/* Two-Column Editorial Postcard Layout */
+.letter-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.86fr) 1.14fr;
+  gap: clamp(22px, 3.6vw, 40px);
+  align-items: center;
+}
+
+/* Left Plate: Keepsake Illustration */
+.letter-keepsake-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-right: clamp(0px, 2vw, 20px);
+  border-right: 1px solid rgba(181, 55, 61, 0.16);
+}
+
+.keepsake-medallion {
+  position: relative;
+  width: clamp(164px, 17vw, 214px);
+  height: clamp(164px, 17vw, 214px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  background: radial-gradient(
+    circle,
+    rgba(231, 189, 115, 0.22) 0%,
+    rgba(235, 225, 207, 0.45) 56%,
+    rgba(245, 239, 227, 0) 75%
+  );
+  border-radius: 50%;
+}
+
+.medallion-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: slowSpinRing 46s linear infinite;
+}
+
+@keyframes slowSpinRing {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gift-image {
+  position: relative;
+  z-index: 2;
+  max-width: 82%;
+  max-height: 82%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(45, 32, 22, 0.22));
+  animation: keepsakeFloat 4.2s ease-in-out infinite alternate;
+}
+
+@keyframes keepsakeFloat {
+  0% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(-4px);
+  }
+}
+
+.keepsake-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--c-crimson);
+  margin-bottom: 4px;
+}
+
+.gift-name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--c-pine);
+  margin-bottom: 8px;
+}
+
+.gift-description {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--c-ink-muted);
+  max-width: 260px;
+}
+
+/* Right Plate: Epistolary Vietnamese Christmas Letter */
+.letter-epistle-column {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.letter-postmark {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--c-crimson);
+  margin-bottom: 12px;
+}
+
+.postmark-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--c-gold);
+}
+
+.letter-salutation {
+  font-family: var(--font-script);
+  font-size: clamp(1.75rem, 2.3vw, 2.1rem);
+  line-height: 1.25;
+  color: var(--c-crimson);
+  margin-bottom: 10px;
+}
+
+.gift-wish {
+  position: relative;
+  font-family: var(--font-serif);
+  font-size: clamp(1.24rem, 1.62vw, 1.5rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.56;
+  color: var(--c-ink);
+  padding: 12px 0 14px 16px;
+  border-left: 2px solid var(--c-gold);
+  margin-bottom: 14px;
+}
+
+.letter-signoff {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 20px;
+}
+
+.signoff-line {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  color: var(--c-ink-muted);
+}
+
+.signoff-mark {
+  font-family: var(--font-script);
+  font-size: 1.5rem;
+  color: var(--c-pine);
+}
+
+.letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.letter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-gentle),
+    border-color 200ms var(--ease-gentle),
+    color 200ms var(--ease-gentle),
+    box-shadow 200ms var(--ease-gentle);
+}
+
+.letter-btn:focus-visible {
+  outline: 2px solid var(--c-pine);
+  outline-offset: 3px;
+}
+
+.letter-btn--outline {
+  background-color: transparent;
+  color: var(--c-pine);
+  border: 1px solid rgba(18, 61, 50, 0.45);
+}
+
+.letter-btn--outline:hover {
+  background-color: rgba(18, 61, 50, 0.07);
+  border-color: var(--c-pine);
+}
+
+.letter-btn--crimson {
+  background-color: var(--c-crimson);
+  color: var(--c-ivory);
+  border: 1px solid var(--c-crimson-deep);
+  box-shadow: 0 6px 18px rgba(181, 55, 61, 0.24);
+}
+
+.letter-btn--crimson:hover {
+  background-color: var(--c-crimson-deep);
+  box-shadow: 0 8px 22px rgba(181, 55, 61, 0.34);
+}
+
+.copy-toast {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--c-ivory);
+  background-color: var(--c-pine);
+  border-left: 3px solid var(--c-gold);
+  border-radius: 2px;
+  animation: veilFadeIn 220ms ease forwards;
+}
+
+/* ==========================================================================
+   8. Responsive Tuning: Compact Laptop (1280x800) & Mobile Portrait (390x844)
+   ========================================================================== */
+
+/* Compact Desktop Height (e.g. 1440x900 / 1280x800 / 1366x768) */
+@media (max-height: 920px) and (min-width: 769px) {
+  .sky-moon {
+    left: clamp(195px, 18.2vw, 285px);
+    top: clamp(86px, 13.5vh, 130px);
+    width: clamp(86px, 7.4vw, 116px);
+  }
+
+  .postcard-masthead {
+    top: clamp(12px, 2.2vh, 24px);
+  }
+
+  .masthead-ornament {
+    margin-bottom: 3px;
+  }
+
+  .masthead-title {
+    font-size: clamp(1.85rem, 3.1vw, 2.75rem);
+    margin-bottom: 4px;
+  }
+
+  .masthead-subtitle {
+    font-size: 0.84rem;
+  }
+
+  .masthead-finale {
+    font-size: clamp(0.92rem, 1.18vw, 1.12rem);
+  }
+
+  .cabin-wrap {
+    right: clamp(3.5%, 8vw, 11%);
+    bottom: clamp(26%, 30.5vh, 35%);
+    width: clamp(140px, 15.5vw, 235px);
+  }
+
+  .clearing-anchor {
+    bottom: 22px;
+    height: 79vh;
+    width: min(90vw, 820px);
+  }
+}
+
+/* Mobile & Narrow Tablet Portrait */
+@media (max-width: 768px) {
+  .music-toggle {
+    top: 12px;
+    right: 12px;
+    padding: 7px 12px;
+    font-size: 0.72rem;
+    gap: 6px;
+  }
+
+  .sky-moon {
+    left: 26px;
+    top: 238px;
+    width: 68px;
+  }
+
+  .sky-cloud--1 {
+    top: 252px;
+    width: 195px;
+    opacity: 0.48;
+  }
+
+  .sky-cloud--2 {
+    top: 178px;
+    width: 220px;
+    opacity: 0.34;
+  }
+
+  .sky-cloud--3 {
+    top: 280px;
+    width: 170px;
+    opacity: 0.32;
+  }
+
+  .cabin-wrap {
+    right: 2%;
+    bottom: 37.5%;
+    width: 112px;
+  }
+
+  .smoke-canvas {
+    width: 64px;
+    height: 118px;
+  }
+
+  .fg-bough--left {
+    width: 34vw;
+    top: -8px;
+    left: -10px;
+    opacity: 0.88;
+  }
+
+  .fg-bough--right {
+    width: 36vw;
+    top: -8px;
+    right: -10px;
+    opacity: 0.88;
+  }
+
+  .postcard-masthead {
+    top: 62px;
+    width: 90vw;
+  }
+
+  .masthead-eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.24em;
+  }
+
+  .masthead-title {
+    font-size: clamp(1.78rem, 7.4vw, 2.3rem);
+  }
+
+  .masthead-subtitle {
+    font-size: 0.78rem;
+    max-width: 330px;
+  }
+
+  .masthead-finale {
+    font-size: 0.94rem;
+    max-width: 330px;
+  }
+
+  .snowdrift-ground {
+    height: clamp(235px, 35vh, 330px);
+    bottom: -2%;
+  }
+
+  .clearing-anchor {
+    width: min(96vw, 410px);
+    height: min(72vh, 605px);
+    bottom: 28px;
+  }
+
+  .parcels-cluster {
+    --santa-h: 0.165;
+  }
+
+  .santa-log {
+    left: 1.8%;
+    bottom: 15.5%;
+    width: 68px;
+  }
+
+  .hero-tree-wrap {
+    bottom: 16.5%;
+    height: 76%;
+  }
+
+  .lantern-prop {
+    left: 16.5%;
+    bottom: 26%;
+    width: 34px;
+    z-index: 4;
+  }
+
+  /* Organic 2-tier woodland arc on mobile snowbank (every parcel >= 84px touch target) */
+  .parcel--5 {
+    left: 11%;
+    bottom: 14.5%;
+    width: 84px;
+  }
+
+  .parcel--3 {
+    left: 38%;
+    bottom: 16.2%;
+    width: 94px;
+  }
+
+  .parcel--6 {
+    left: 68%;
+    bottom: 14.8%;
+    width: 88px;
+  }
+
+  .parcel--1 {
+    left: 5%;
+    bottom: 2.2%;
+    width: 92px;
+  }
+
+  .parcel--4 {
+    left: 35.5%;
+    bottom: 1%;
+    width: 112px;
+  }
+
+  .parcel--2 {
+    left: 68.5%;
+    bottom: 2.8%;
+    width: 96px;
+  }
+
+  .postcard-caption {
+    bottom: 6px;
+  }
+
+  .postcard-caption span {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    padding: 2px 10px;
+  }
+
+  /* Mobile Vertical Heirloom Postcard Letter */
+  .gift-modal {
+    align-items: flex-start;
+    padding: 36px 14px 22px;
+  }
+
+  .christmas-letter {
+    margin: auto 0;
+    padding: 30px 18px 22px;
+    overflow: visible;
+  }
+
+  .letter-wax-crest {
+    top: -22px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .letter-close-btn {
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .letter-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .letter-keepsake-column {
+    padding-right: 0;
+    padding-bottom: 14px;
+    border-right: none;
+    border-bottom: 1px solid rgba(181, 55, 61, 0.16);
+  }
+
+  .keepsake-medallion {
+    width: 142px;
+    height: 142px;
+    margin-bottom: 10px;
+  }
+
+  .letter-epistle-column {
+    text-align: left;
+  }
+
+  .letter-actions {
+    width: 100%;
+  }
+
+  .letter-btn {
+    flex: 1 1 140px;
+    padding: 11px 12px;
+    font-size: 0.78rem;
+  }
+}
+
+/* ==========================================================================
+   9. Accessibility: Respect Reduced Motion Preference
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .sky-cloud--1 {
+    left: 8%;
+    transform: none !important;
+  }
+
+  .sky-cloud--2 {
+    left: 56%;
+    transform: none !important;
+  }
+
+  .sky-cloud--3 {
+    left: 28%;
+    transform: none !important;
+  }
+
+  .gift-box:hover,
+  .gift-box.is-highlighted {
+    transform: none;
+  }
+}

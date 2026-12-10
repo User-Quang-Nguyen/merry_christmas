@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phép Màu Nhỏ Đêm Giáng Sinh — A Little Christmas Miracle</title>
+  <meta
+    name="description"
+    content="Một tấm bưu thiếp Giáng Sinh điện ảnh giữa khu rừng tuyết đêm — mở gói quà dưới tán thông để đón nhận lá thư và món quà nhiệm màu."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Oooh+Baby&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Subtle inline SVG favicon (antique gold star on midnight sky, zero 404s) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23071322'/%3E%3Cpath d='M16 4l2.7 8.3L27 15l-8.3 2.7L16 26l-2.7-8.3L5 15l8.3-2.7L16 4z' fill='%23E7BD73'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="is-loading">
+  <!-- Subtle SVG paper-grain filter definition for the heirloom ivory Christmas letter -->
+  <svg class="sr-svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="linenPaperGrain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch" result="noise" />
+        <feColorMatrix
+          type="matrix"
+          values="0 0 0 0 0.42  0 0 0 0 0.34  0 0 0 0 0.24  0 0 0 0.045 0"
+          in="noise"
+          result="coloredNoise"
+        />
+        <feComposite in="SourceGraphic" in2="coloredNoise" operator="over" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Floating Antique Brass Music-Box Control -->
+  <button
+    id="music-toggle"
+    class="music-toggle is-muted"
+    type="button"
+    aria-pressed="false"
+    aria-label="Bật hoặc tắt nhạc hộp nhạc Jingle Bells"
+  >
+    <span class="music-icon" aria-hidden="true">
+      <!-- Sound playing icon (animated chime bars + note) -->
+      <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V6l10-2v12" />
+        <circle cx="6.5" cy="18" r="2.5" />
+        <circle cx="16.5" cy="16" r="2.5" />
+      </svg>
+      <!-- Sound muted icon -->
+      <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 9v9" />
+        <path d="M19 4v9.5" />
+        <path d="M9 6l10-2" />
+        <circle cx="6.5" cy="18" r="2.5" />
+        <line x1="3" y1="3" x2="21" y2="21" />
+      </svg>
+    </span>
+    <span class="music-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span class="music-label">Hộp nhạc: Tắt</span>
+  </button>
+
+  <!-- Cinematic Opening Veil (shown when browser requires user gesture for audio) -->
+  <div id="welcome-overlay" class="welcome-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-content">
+      <div class="welcome-star-crest" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M32 4L35.8 25.2L57 29L35.8 32.8L32 54L28.2 32.8L7 29L28.2 25.2L32 4Z" fill="#E7BD73" fill-opacity="0.92" />
+          <circle cx="32" cy="29" r="19" stroke="#E7BD73" stroke-opacity="0.32" stroke-width="0.9" stroke-dasharray="2 4" />
+        </svg>
+      </div>
+      <p class="welcome-eyebrow">A LITTLE CHRISTMAS MIRACLE</p>
+      <h2 id="welcome-title" class="welcome-title">Phép Màu Nhỏ <em>Đêm Giáng Sinh</em></h2>
+      <p class="welcome-subtitle">
+        Giữa khu rừng thông phủ tuyết lúc nửa đêm, tiếng hộp nhạc <em>Jingle Bells</em> và sáu gói quà nhỏ đang chờ bạn đánh thức.
+      </p>
+      <div class="welcome-actions">
+        <button id="start-party-btn" class="heirloom-btn heirloom-btn--gold" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" />
+          </svg>
+          <span>Đánh thức hộp nhạc &amp; bước vào rừng</span>
+        </button>
+        <button id="enter-muted-btn" class="welcome-quiet-link" type="button">
+          Bước vào trong tĩnh lặng (không bật nhạc)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Multi-Layer Parallax Cinema Frame -->
+  <main id="miracle-viewport" class="miracle-viewport">
+    <div id="camera-rig" class="camera-rig">
+      <!-- Depth Layer 1: Starry Midnight Sky & Open Snowy Clearing Backdrop -->
+      <div class="parallax-layer layer-backdrop" data-depth="0.014" aria-hidden="true">
+        <img
+          src="assets/scene/bg-open-clearing.png"
+          alt=""
+          class="backdrop-img"
+          decoding="async"
+          fetchpriority="high"
+        />
+        <div class="clearing-ambient-glow"></div>
+      </div>
+
+      <!-- Depth Layer 1.5: Full Moon, Soft Moonlight Glow, Slowly Drifting Clouds & Flying Sleigh -->
+      <div class="parallax-layer layer-sky" data-depth="0.019" aria-hidden="true">
+        <div id="sky-moon" class="sky-moon">
+          <div class="moon-aura"></div>
+          <img src="assets/sky/moon.png" alt="" class="moon-img" decoding="async" />
+        </div>
+
+        <div class="sky-clouds">
+          <img src="assets/sky/cloud-1.png" alt="" class="sky-cloud sky-cloud--1" decoding="async" />
+          <img src="assets/sky/cloud-2.png" alt="" class="sky-cloud sky-cloud--2" decoding="async" />
+          <img src="assets/sky/cloud-3.png" alt="" class="sky-cloud sky-cloud--3" decoding="async" />
+        </div>
+
+        <canvas id="sky-canvas" class="sky-canvas"></canvas>
+      </div>
+
+      <!-- Depth Layer 2: Distant & Mid-Forest Snowfall Canvas (behind the Hero Tree) -->
+      <canvas id="snow-canvas" class="parallax-layer layer-snow-back" data-depth="0.026" aria-hidden="true"></canvas>
+
+      <!-- Depth Layer 2.5: Cozy Illuminated Wooden Cabin (right-side background, activates when CABIN_ART is present) -->
+      <div id="cabin-layer" class="parallax-layer layer-cabin hidden" data-depth="0.028" aria-hidden="true">
+        <div id="cabin-wrap" class="cabin-wrap">
+          <div class="cabin-snow-glow"></div>
+          <canvas id="smoke-canvas" class="smoke-canvas"></canvas>
+          <img id="cabin-img" src="" alt="" class="cabin-img" decoding="async" />
+          <div class="cabin-window-glow"></div>
+        </div>
+      </div>
+
+      <!-- Editorial Postcard Masthead (nestled in the starlit clearing sky) -->
+      <header class="postcard-masthead parallax-layer" data-depth="0.022">
+        <div class="masthead-ornament" aria-hidden="true">
+          <span class="ornament-rule"></span>
+          <svg class="ornament-star" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L13.9 9.6L21.5 11.5L13.9 13.4L12 21L10.1 13.4L2.5 11.5L10.1 9.6L12 2Z" fill="#E7BD73" />
+          </svg>
+          <span class="ornament-rule"></span>
+        </div>
+        <p class="masthead-eyebrow">A LITTLE CHRISTMAS MIRACLE</p>
+        <h1 class="masthead-title">Phép Màu Nhỏ <em>Đêm Giáng Sinh</em></h1>
+        <p class="masthead-subtitle">
+          Chạm nhẹ vào một gói quà dưới tán thông tuyết để mở lá thư và món quà dành riêng cho bạn
+        </p>
+        <p id="masthead-finale" class="masthead-finale" role="status" aria-live="polite" hidden>
+          Những món quà đã được trao đi, nhưng phép màu Giáng sinh vẫn còn ở lại. Chúc bạn một mùa Giáng sinh thật an lành và hạnh phúc!
+        </p>
+      </header>
+
+      <!-- Depth Layer 3 & 4: Unified Woodland Clearing Stage (Snowdrift + Hero Tree + Lantern + Organic Gift Cluster) -->
+      <section class="clearing-stage parallax-layer" data-depth="0.046" aria-label="Khu rừng thông và sáu gói quà Giáng Sinh">
+        <!-- Foreground Painted Snowdrift Cushion -->
+        <div class="snowdrift-ground" aria-hidden="true">
+          <img src="assets/scene/fg-snowdrift.png" alt="" class="snowdrift-img" decoding="async" />
+          <div class="snowdrift-warm-spill"></div>
+        </div>
+
+        <!-- Unified Coordinate Anchor locking Tree, Lantern & 6 Parcels to the Snowbank -->
+        <div class="clearing-anchor">
+          <!-- Hero Painted Norway Spruce Christmas Tree + Real-Time Fairy Light Bloom Canvas -->
+          <div id="hero-tree-wrap" class="hero-tree-wrap" aria-hidden="true">
+            <div class="tree-back-aura"></div>
+            <div class="tree-snow-shadow"></div>
+            <img
+              id="hero-tree-img"
+              src="assets/scene/hero-christmas-tree.png"
+              alt=""
+              class="hero-tree-img"
+              decoding="async"
+              fetchpriority="high"
+            />
+            <canvas id="tree-lights-canvas" class="tree-lights-canvas"></canvas>
+          </div>
+
+          <!-- Weathered Brass Oil Lantern Prop resting on left snowbank -->
+          <div class="lantern-prop" aria-hidden="true">
+            <div class="lantern-snow-shadow"></div>
+            <div class="lantern-flame-halo"></div>
+            <img src="assets/scene/prop-lantern.png" alt="" class="lantern-img" decoding="async" />
+          </div>
+
+          <!-- Organic 2-Depth Cluster of 6 Unique Painterly Gift Parcels + Tiny Santa & Log Bench -->
+          <div class="parcels-cluster" role="group" aria-label="Sáu gói quà Giáng Sinh dưới tán thông">
+            <!-- Tiny Santa's Wooden Log Seat & Animated Character Rig (activates when SANTA_ART is present) -->
+            <div id="santa-log" class="santa-log hidden" aria-hidden="true">
+              <div class="santa-log-shadow"></div>
+              <img id="santa-log-img" src="" alt="" class="santa-log-img" decoding="async" />
+            </div>
+            <div id="santa-actor" class="santa-actor hidden" data-state="IDLE_SITTING" aria-hidden="true">
+              <canvas class="santa-canvas"></canvas>
+            </div>
+
+            <!-- Back-Left: Tall Alpine Emerald Velvet Parcel -->
+            <button
+              type="button"
+              class="gift-box parcel--5"
+              data-box-id="5"
+              aria-label="Mở gói quà nhung xanh rừng thông"
+            >
+              <span class="parcel-snow-shadow" aria-hidden="true"></span>
+              <span class="parcel-golden-aura" aria-hidden="true"></span>
+              <img
+                src="assets/parcels/parcel-5-emerald-tall.png"
+                alt="Gói quà nhung xanh rừng thông thắt nơ vàng cổ"
+                class="parcel-img"
+                decoding="async"
+              />
+            </button>
+
+            <!-- Mid-Left: Deep Pine & Champagne Gold Brocade Parcel -->
+            <button
+              type="button"
+              class="gift-box parcel--3"
+              data-box-id="3"
+              aria-label="Mở hộp quà gấm xanh ánh vàng"
+            >
+              <span class="parcel-snow-shadow" aria-hidden="true"></span>
+              <span class="parcel-golden-aura" aria-hidden="true"></span>
+              <img
+                src="assets/parcels/parcel-3-pine-brocade.png"
+                alt="Hộp quà gấm xanh thông thắt nơ vàng sâm-panh"
+                class="parcel-img"
+                decoding="async"
+              />
+            </button>
+
+            <!-- Mid-Right: Cozy Ivory Linen & Brass Jingle Bells Parcel -->
+            <button
+              type="button"
+              class="gift-box parcel--6"
+              data-box-id="6"
+              aria-label="Mở gói quà vải lanh đính lục lạc đồng"
+            >
+              <span class="parcel-snow-shadow" aria-hidden="true"></span>
+              <span class="parcel-golden-aura" aria-hidden="true"></span>
+              <img
+                src="assets/parcels/parcel-6-linen.png"
+                alt="Gói quà vải lanh kem thắt nơ đỏ và lục lạc đồng"
+                class="parcel-img"
+                decoding="async"
+              />
+            </button>
+
+            <!-- Front-Left: Velvet Crimson Cube Parcel -->
+            <button
+              type="button"
+              class="gift-box parcel--1"
+              data-box-id="1"
+              aria-label="Mở hộp quà nhung đỏ thẫm"
+            >
+              <span class="parcel-snow-shadow" aria-hidden="true"></span>
+              <span class="parcel-golden-aura" aria-hidden="true"></span>
+              <img
+                src="assets/parcels/parcel-1-crimson.png"
+                alt="Hộp quà nhung đỏ thẫm thắt nơ lụa vàng cổ"
+                class="parcel-img"
+                decoding="async"
+              />
+            </button>
+
+            <!-- Front-Center Hero: Wide Heirloom Antique-Gold Damask & Crimson Bow Parcel -->
+            <button
+              type="button"
+              class="gift-box parcel--4"
+              data-box-id="4"
+              aria-label="Mở hộp quà gấm vàng cổ thắt nơ nhung đỏ"
+            >
+              <span class="parcel-snow-shadow" aria-hidden="true"></span>
+              <span class="parcel-golden-aura" aria-hidden="true"></span>
+              <img
+                src="assets/parcels/parcel-4-gilded.png"
+                alt="Hộp quà hoa văn gấm vàng cổ thắt nơ nhung đỏ"
+                class="parcel-img"
+                decoding="async"
+              />
+            </button>
+
+            <!-- Front-Right: Vintage Ivory Parchment & Crimson Wax-Seal Parcel -->
+            <button
+              type="button"
+              class="gift-box parcel--2"
+              data-box-id="2"
+              aria-label="Mở gói quà giấy ngà niêm phong sáp đỏ"
+            >
+              <span class="parcel-snow-shadow" aria-hidden="true"></span>
+              <span class="parcel-golden-aura" aria-hidden="true"></span>
+              <img
+                src="assets/parcels/parcel-2-parchment.png"
+                alt="Gói quà giấy ngà buộc dây gai đóng dấu sáp đỏ"
+                class="parcel-img"
+                decoding="async"
+              />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Depth Layer 5: Foreground Framing Snow-Laden Pine Boughs -->
+      <div class="parallax-layer layer-fg-boughs" data-depth="0.088" aria-hidden="true">
+        <img src="assets/scene/fg-bough-left.png" alt="" class="fg-bough fg-bough--left" decoding="async" />
+        <img src="assets/scene/fg-bough-right.png" alt="" class="fg-bough fg-bough--right" decoding="async" />
+      </div>
+
+      <!-- Depth Layer 6: Foreground Snow Crystals, Golden Dust & Magical Gift-Opening Vortex -->
+      <canvas id="confetti-canvas" class="layer-fx-front" aria-hidden="true"></canvas>
+
+      <!-- Gift Delivery Flight Layer (carries selected parcel gently toward the viewer before golden burst) -->
+      <div id="delivery-layer" class="delivery-layer" aria-hidden="true"></div>
+
+      <!-- Subtle Cinema Vignette & Postcard Signature Caption -->
+      <div class="cinema-vignette" aria-hidden="true"></div>
+      <footer class="postcard-caption">
+        <span>Đêm Giáng Sinh An Lành · Gửi Trao Một Phép Màu Nhỏ</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Personalized Christmas Letter & Keepsake Postcard Reveal -->
+  <div
+    id="gift-modal"
+    class="gift-modal hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="gift-name"
+  >
+    <div class="modal-backdrop"></div>
+
+    <article class="christmas-letter" aria-label="Lá thư Giáng Sinh và món quà của bạn">
+      <!-- Inner Double Postal Ruled Frame -->
+      <div class="letter-postal-border" aria-hidden="true"></div>
+
+      <!-- Embossed Crimson & Gold Wax Seal Crest -->
+      <div class="letter-wax-crest" aria-hidden="true">
+        <img src="assets/letter/wax-seal.png" alt="" class="wax-seal-img" />
+      </div>
+
+      <!-- Close Letter Button -->
+      <button id="close-modal-btn" class="letter-close-btn" type="button" aria-label="Khép lá thư lại">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+
+      <div class="letter-grid">
+        <!-- Left / Top Plate: Transparent-Cutout Painted Keepsake Gift -->
+        <div class="letter-keepsake-column">
+          <div class="keepsake-medallion">
+            <svg class="medallion-ring" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+              <circle cx="120" cy="120" r="108" stroke="#E7BD73" stroke-width="1" stroke-opacity="0.65" />
+              <circle cx="120" cy="120" r="101" stroke="#B5373D" stroke-width="0.7" stroke-dasharray="3 5" stroke-opacity="0.4" />
+            </svg>
+            <img id="gift-image" class="gift-image" src="" alt="Món quà Giáng Sinh dành tặng bạn" />
+          </div>
+          <p class="keepsake-kicker">MÓN QUÀ TRONG GÓI NHỎ</p>
+          <h2 id="gift-name" class="gift-name">Món Quà Đêm Đông</h2>
+          <p id="gift-description" class="gift-description"></p>
+        </div>
+
+        <!-- Right / Bottom Plate: Handwritten & Literary Vietnamese Christmas Letter -->
+        <div class="letter-epistle-column">
+          <div class="letter-postmark">
+            <span>24 · XII · ĐÊM GIÁNG SINH</span>
+            <span class="postmark-dot" aria-hidden="true"></span>
+            <span>BƯU THIẾP RỪNG THÔNG</span>
+          </div>
+
+          <p id="letter-salutation" class="letter-salutation">Gửi bạn thương mến,</p>
+
+          <blockquote id="gift-wish" class="gift-wish"></blockquote>
+
+          <div class="letter-signoff">
+            <span class="signoff-line">Thương chúc bạn một mùa Noel bình yên &amp; diệu kỳ,</span>
+            <span class="signoff-mark">Từ khu rừng tuyết đêm</span>
+          </div>
+
+          <div class="letter-actions">
+            <button id="copy-wish-btn" class="letter-btn letter-btn--outline" type="button">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Sao chép lời chúc</span>
+            </button>
+
+            <button id="another-gift-btn" class="letter-btn letter-btn--crimson" type="button">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 12 20 22 4 22 4 12" />
+                <rect x="2" y="7" width="20" height="5" rx="1" />
+                <line x1="12" y1="22" x2="12" y2="7" />
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+              </svg>
+              <span>Mở gói quà khác</span>
+            </button>
+          </div>
+
+          <div id="copy-toast" class="copy-toast hidden" role="status" aria-live="polite">
+            Đã sao chép lời chúc vào bộ nhớ tạm
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Optional GSAP 3 for silky timeline choreography (app.js includes graceful native fallback if offline) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <!-- Asset Manifest, Audio, Data, Character Rig, Sky Ambience & Core Choreography -->
+  <script src="js/artManifest.js" defer></script>
+  <script src="js/musicBox.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/santa.js" defer></script>
+  <script src="js/sky.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
