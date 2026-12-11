@@ -638,6 +638,135 @@
     }
   }
 
+  /**
+   * Gentle Web Audio synthesized fireplace ambience (soft warm hearth air + delicate wood crackles).
+   * Fades in quietly while peeking through Santa's cabin window and fades out when stepping back.
+   */
+  let hearthRunning = false;
+  let hearthMasterGain = null;
+  let hearthNoiseSource = null;
+  let hearthCrackleTimer = null;
+
+  function scheduleNextCrackle() {
+    if (!hearthRunning || !ctx || !hearthMasterGain) return;
+    const delayMs = 180 + Math.random() * 680;
+    hearthCrackleTimer = global.setTimeout(function () {
+      if (!hearthRunning || !ctx || !hearthMasterGain || ctx.state !== 'running') {
+        scheduleNextCrackle();
+        return;
+      }
+      // Subtle 1-3 micro-pop wood ember cluster
+      const pops = Math.random() < 0.28 ? 2 : 1;
+      for (let p = 0; p < pops; p++) {
+        const offset = p * (0.018 + Math.random() * 0.035);
+        const dur = 0.008 + Math.random() * 0.016;
+        const len = Math.max(32, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.pow(1 - i / len, 2.4);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 950 + Math.random() * 1650;
+        bp.Q.value = 1.4 + Math.random() * 1.8;
+
+        const g = ctx.createGain();
+        g.gain.value = 0.05 + Math.random() * 0.075;
+
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(hearthMasterGain);
+        src.start(ctx.currentTime + 0.005 + offset);
+      }
+      scheduleNextCrackle();
+    }, delayMs);
+  }
+
+  function startHearthAmbience() {
+    const audioCtx = ensureAudioGraph();
+    if (!audioCtx || hearthRunning) return;
+    hearthRunning = true;
+
+    const begin = function () {
+      if (!hearthRunning) return;
+      const now = audioCtx.currentTime;
+      hearthMasterGain = audioCtx.createGain();
+      hearthMasterGain.gain.setValueAtTime(0.0001, now);
+      hearthMasterGain.gain.linearRampToValueAtTime(0.28, now + 1.1);
+      hearthMasterGain.connect(masterGain || audioCtx.destination);
+
+      // Soft warm low-passed hearth draft
+      const seconds = 2.5;
+      const len = Math.floor(audioCtx.sampleRate * seconds);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.03 * white) / 1.03;
+        ch[i] = lastOut * 2.2;
+      }
+
+      hearthNoiseSource = audioCtx.createBufferSource();
+      hearthNoiseSource.buffer = buf;
+      hearthNoiseSource.loop = true;
+
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 185;
+
+      const rumbleGain = audioCtx.createGain();
+      rumbleGain.gain.value = 0.14;
+
+      hearthNoiseSource.connect(lp);
+      lp.connect(rumbleGain);
+      rumbleGain.connect(hearthMasterGain);
+      hearthNoiseSource.start(now);
+
+      scheduleNextCrackle();
+    };
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().then(begin).catch(function () {});
+    } else {
+      begin();
+    }
+  }
+
+  function stopHearthAmbience() {
+    if (!hearthRunning) return;
+    hearthRunning = false;
+    if (hearthCrackleTimer) {
+      global.clearTimeout(hearthCrackleTimer);
+      hearthCrackleTimer = null;
+    }
+    const g = hearthMasterGain;
+    const src = hearthNoiseSource;
+    hearthMasterGain = null;
+    hearthNoiseSource = null;
+
+    if (ctx && g) {
+      const now = ctx.currentTime;
+      try {
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+        g.gain.linearRampToValueAtTime(0.0001, now + 0.65);
+      } catch (_) {}
+      global.setTimeout(function () {
+        try {
+          if (src) src.stop();
+          if (src) src.disconnect();
+          g.disconnect();
+        } catch (_) {}
+      }, 720);
+    }
+  }
+
   global.MusicBox = {
     tryAutoplay: tryAutoplay,
     start: start,
@@ -649,6 +778,8 @@
     playPickupSparkle: playPickupSparkle,
     playFinaleSparkle: playFinaleSparkle,
     playSurpriseBoop: playSurpriseBoop,
-    playHangOrnament: playHangOrnament
+    playHangOrnament: playHangOrnament,
+    startHearthAmbience: startHearthAmbience,
+    stopHearthAmbience: stopHearthAmbience
   };
 })(window);

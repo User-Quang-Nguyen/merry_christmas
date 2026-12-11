@@ -183,15 +183,8 @@
       title: 'Thiệp Nhung Bí Mật Bên Nhà Gỗ',
       image: 'assets/gifts/hot-cocoa.png',
       description: 'Tấm thiệp nhung đỏ cài một nhành tầm gửi, dường như vừa được gửi từ căn nhà gỗ ấm áp.',
-      wish: 'Nếu bạn muốn tự tay viết lời chúc và gắn ảnh Chibi của mình lên cây thông, hãy gõ nhẹ vào căn nhà gỗ đang sáng đèn bên kia đồi tuyết nhé!',
+      wish: 'Ánh lửa bập bùng sau khung cửa sổ căn nhà gỗ bên kia đồi tuyết ấm áp lạ thường — hãy thử ghé lại gần nhìn qua ô cửa kính xem bên trong có điều kỳ diệu gì nhé!',
       ariaLabel: 'Mở tấm thiệp nhung đỏ gần ngôi nhà gỗ'
     }
-  ];
-
-  window.CHIBI_COSTUMES = [
-    { id: 'santa', name: 'Ông Già Noel' },
-    { id: 'elf', name: 'Yêu Tinh Tuyết' },
-    { id: 'reindeer', name: 'Tuần Lộc Đỏ' },
-    { id: 'classic', name: 'Vòng Nguyệt Quế' }
   ];
 })();

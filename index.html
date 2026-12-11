@@ -131,7 +131,7 @@
       <!-- Depth Layer 2: Distant & Mid-Forest Snowfall Canvas (behind the Hero Tree) -->
       <canvas id="snow-canvas" class="parallax-layer layer-snow-back" data-depth="0.026" aria-hidden="true"></canvas>
 
-      <!-- Depth Layer 2.5: Cozy Illuminated Wooden Cabin (hidden secret portal to Card Studio) -->
+      <!-- Depth Layer 2.5: Cozy Illuminated Wooden Cabin (interactive window-peek storytelling portal) -->
       <div id="cabin-layer" class="parallax-layer layer-cabin hidden" data-depth="0.028">
         <div id="cabin-wrap" class="cabin-wrap">
           <div class="cabin-snow-glow" aria-hidden="true"></div>
@@ -140,8 +140,8 @@
             id="cabin-trigger"
             type="button"
             class="cabin-trigger"
-            aria-label="Ngôi nhà gỗ ấm áp — chạm để mở xưởng viết thiệp Chibi bí mật"
-            title="Ánh đèn bên trong dường như đang mời bạn ghé vào..."
+            aria-label="Căn nhà gỗ ấm áp của Ông già Noel — chạm để ghé nhìn qua khung cửa sổ sáng đèn"
+            title="Ánh lửa ấm áp sau khung cửa sổ như đang mời bạn ghé lại gần..."
           >
             <img id="cabin-img" src="" alt="Ngôi nhà gỗ nhỏ sáng đèn trong đêm tuyết" class="cabin-img" decoding="async" />
           </button>
@@ -191,7 +191,126 @@
               fetchpriority="high"
             />
             <canvas id="tree-lights-canvas" class="tree-lights-canvas" aria-hidden="true"></canvas>
-            <div id="tree-ornaments" class="tree-ornaments" aria-label="Thiệp Chibi treo trên cây thông"></div>
+            <!-- 6 Heirloom Hanging Greeting Cards attached directly to mid/lower-mid spruce branches (paired with gifts 1..6) -->
+            <div id="tree-hanging-cards" class="tree-hanging-cards" role="group" aria-label="Sáu tấm thiệp Giáng Sinh treo trên tán thông">
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--1"
+                data-for-box="1"
+                data-theme="wax-crimson"
+                aria-label="Mở tấm thiệp Giáng Sinh sáp đỏ treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <circle cx="22" cy="17.2" r="4.2" class="hc-seal" />
+                    <circle cx="22" cy="17.2" r="2.2" class="hc-seal-inner" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--2"
+                data-for-box="2"
+                data-theme="pine-kraft"
+                aria-label="Mở lá thư giấy kraft hương quế treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <circle cx="22" cy="17.2" r="4.2" class="hc-seal" />
+                    <circle cx="22" cy="17.2" r="2.2" class="hc-seal-inner" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--3"
+                data-for-box="3"
+                data-theme="midnight-star"
+                aria-label="Mở bưu thiếp đêm sao dưới ánh trăng treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <path d="M22 12.6L23.2 15.8L26.5 17L23.2 18.2L22 21.4L20.8 18.2L17.5 17L20.8 15.8L22 12.6Z" class="hc-star-seal" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--4"
+                data-for-box="4"
+                data-theme="royal-velvet"
+                aria-label="Mở tấm thiệp nhung đỏ bí mật treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <circle cx="22" cy="17.2" r="4.2" class="hc-seal" />
+                    <circle cx="22" cy="17.2" r="2.2" class="hc-seal-inner" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--5"
+                data-for-box="5"
+                data-theme="wax-crimson"
+                aria-label="Mở tấm thiệp kem cổ điển treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <circle cx="22" cy="17.2" r="4.2" class="hc-seal" />
+                    <circle cx="22" cy="17.2" r="2.2" class="hc-seal-inner" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--6"
+                data-for-box="6"
+                data-theme="midnight-star"
+                aria-label="Mở lá thư ánh sao đêm đông treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <path d="M22 12.6L23.2 15.8L26.5 17L23.2 18.2L22 21.4L20.8 18.2L17.5 17L20.8 15.8L22 12.6Z" class="hc-star-seal" />
+                  </svg>
+                </span>
+              </button>
+            </div>
           </div>
 
           <!-- Weathered Brass Oil Lantern Prop resting on left snowbank -->
@@ -314,46 +433,6 @@
               />
             </button>
           </div>
-
-          <!-- Ground-Scattered Cards (some openable, some playful surprises) -->
-          <div class="ground-cards-layer" role="group" aria-label="Những tấm thiệp nhỏ rơi trên bãi tuyết">
-            <button type="button" class="ground-card ground-card--1" data-ground-id="g1" data-theme="midnight-star" aria-label="Nhặt bưu thiếp đêm sao rơi trên tuyết">
-              <span class="gc-shadow" aria-hidden="true"></span>
-              <span class="gc-paper" aria-hidden="true">
-                <span class="gc-fold"></span>
-                <span class="gc-seal"></span>
-              </span>
-            </button>
-            <button type="button" class="ground-card ground-card--2" data-ground-id="g2" data-theme="wax-crimson" aria-label="Chạm vào phong bì đỏ nhỏ trên tuyết">
-              <span class="gc-shadow" aria-hidden="true"></span>
-              <span class="gc-paper" aria-hidden="true">
-                <span class="gc-fold"></span>
-                <span class="gc-seal"></span>
-              </span>
-            </button>
-            <button type="button" class="ground-card ground-card--3" data-ground-id="g3" data-theme="pine-kraft" aria-label="Mở lá thư giấy kraft trên tuyết">
-              <span class="gc-shadow" aria-hidden="true"></span>
-              <span class="gc-paper" aria-hidden="true">
-                <span class="gc-fold"></span>
-                <span class="gc-seal"></span>
-              </span>
-            </button>
-            <button type="button" class="ground-card ground-card--4" data-ground-id="g4" data-theme="midnight-star" aria-label="Chạm vào tấm thiệp nhỏ phủ tuyết">
-              <span class="gc-shadow" aria-hidden="true"></span>
-              <span class="gc-paper" aria-hidden="true">
-                <span class="gc-fold"></span>
-                <span class="gc-seal"></span>
-              </span>
-            </button>
-            <button type="button" class="ground-card ground-card--5" data-ground-id="g5" data-theme="royal-velvet" aria-label="Mở tấm thiệp nhung đỏ gần ngôi nhà gỗ">
-              <span class="gc-shadow" aria-hidden="true"></span>
-              <span class="gc-paper" aria-hidden="true">
-                <span class="gc-fold"></span>
-                <span class="gc-seal"></span>
-              </span>
-            </button>
-            <div id="ground-toast" class="ground-toast hidden" role="status" aria-live="polite"></div>
-          </div>
         </div>
       </section>
 
@@ -445,14 +524,6 @@
               <span>Sao chép lời chúc</span>
             </button>
 
-            <button id="download-card-btn" class="letter-btn letter-btn--outline hidden" type="button">
-              <span>Tải ảnh thiệp (PNG)</span>
-            </button>
-
-            <button id="remove-card-btn" class="letter-btn letter-btn--outline hidden" type="button">
-              <span>Gỡ khỏi cây</span>
-            </button>
-
             <button id="another-gift-btn" class="letter-btn letter-btn--crimson" type="button">
               <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="20 12 20 22 4 22 4 12" />
@@ -473,103 +544,79 @@
     </article>
   </div>
 
-  <!-- Secret Cabin Card & Chibi Studio Modal -->
-  <div
-    id="studio-modal"
-    class="gift-modal studio-modal hidden"
+  <!-- Immersive Full-Viewport Cottage Window Experience: "Santa's Home — The Warmth Behind the Window" -->
+  <section
+    id="cabin-peek"
+    class="cabin-peek hidden"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="studio-title"
+    aria-label="Bên ngoài khung cửa sổ nhà gỗ Ông già Noel"
   >
-    <div class="modal-backdrop"></div>
-    <article class="christmas-letter studio-card" data-theme="wax-crimson">
-      <div class="letter-postal-border" aria-hidden="true"></div>
-      <button id="close-studio-btn" class="letter-close-btn" type="button" aria-label="Đóng xưởng thiệp">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-          <line x1="6" y1="6" x2="18" y2="18" />
-          <line x1="18" y1="6" x2="6" y2="18" />
+    <!-- Layer 1 (Interior Background Plane): Cohesive Painterly Room Illustration + Localized Hearth Light + Ambient FX -->
+    <div class="peek-plane peek-plane--room" data-peek-depth="0.018">
+      <img id="cabin-interior-img" class="cabin-interior-img hidden" alt="Không gian ấm cúng bên trong nhà Ông già Noel" decoding="async" />
+
+      <!-- Atmospheric heavy-frosted glass warm silhouette shown gracefully until cabin-interior.png is placed in assets/scene/ -->
+      <div id="cabin-frosted-fallback" class="cabin-frosted-fallback" aria-hidden="true">
+        <img src="assets/scene/bg-midnight-forest.png" alt="" class="fallback-night-base" decoding="async" />
+        <div class="fallback-hearth-bloom"></div>
+        <div class="fallback-tree-lights-bloom"></div>
+      </div>
+
+      <!-- Localized dynamic firelight reflected strictly onto hearth & nearby floor planks (never a uniform yellow wash) -->
+      <div id="hearth-localized-light" class="hearth-localized-light" aria-hidden="true"></div>
+
+      <!-- Subtle interior ambient animations: hearth embers/fire frames, cocoa steam, tree/mantel twinkle, snow-globe swirl -->
+      <canvas id="cabin-interior-fx" class="cabin-interior-fx" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- Layer 2 (Window Glass Plane): Subtle Edge Frost, Delicate Condensation & Moonlight Glass Reflection -->
+    <div class="peek-plane peek-plane--glass" data-peek-depth="0.044" aria-hidden="true">
+      <div class="cottage-glass-condensation"></div>
+      <div class="cottage-glass-moonlight"></div>
+    </div>
+
+    <!-- Layer 3 (Exterior Night Air): Snowfall strictly outside the cottage window -->
+    <div class="peek-plane peek-plane--exterior-snow" data-peek-depth="0.058" aria-hidden="true">
+      <canvas id="cabin-exterior-snow" class="cabin-exterior-snow"></canvas>
+    </div>
+
+    <!-- Layer 4 (Foreground Exterior Cottage Frame): Full-bleed rustic window frame & painterly exterior snow sill -->
+    <div class="peek-plane peek-plane--frame" data-peek-depth="0.074" aria-hidden="true">
+      <img id="cabin-window-frame-img" class="cabin-window-frame-img hidden" alt="" decoding="async" />
+
+      <!-- Painterly exterior pine eaves & accumulated windowsill snowdrift (using real painted scene assets, hidden if full cabin-window-frame.png covers it) -->
+      <div id="cabin-natural-sill" class="cabin-natural-sill">
+        <img src="assets/scene/fg-bough-left.png" alt="" class="cottage-eave-bough cottage-eave-bough--left" decoding="async" />
+        <img src="assets/scene/fg-bough-right.png" alt="" class="cottage-eave-bough cottage-eave-bough--right" decoding="async" />
+        <div class="cottage-sill-snowdrift">
+          <img src="assets/scene/fg-snowdrift.png" alt="" class="cottage-sill-snow-img" decoding="async" />
+          <div class="cottage-sill-warm-rim"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discreet Non-Intrusive Return Control -->
+    <div class="cabin-peek-hud">
+      <button id="cabin-return-btn" class="cabin-return-btn" type="button" aria-label="Bước lùi ra khu rừng tuyết">
+        <svg class="return-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
         </svg>
+        <span>Bước lùi ra rừng tuyết</span>
       </button>
-
-      <div class="studio-header">
-        <p class="studio-eyebrow">XƯỞNG THIỆP BÍ MẬT TRONG NHÀ GỖ</p>
-        <h2 id="studio-title" class="studio-title">Tạo Thiệp Chibi Treo Cây Thông</h2>
-      </div>
-
-      <div class="studio-grid">
-        <!-- Live Postcard + Chibi Portrait Preview -->
-        <div class="studio-preview-col">
-          <div id="studio-preview-card" class="studio-preview-card" data-theme="wax-crimson">
-            <img id="studio-preview-img" class="studio-preview-img" src="" alt="Ảnh chân dung phong cách Chibi" />
-            <p id="studio-preview-wish" class="studio-preview-wish"></p>
-            <span id="studio-preview-sender" class="studio-preview-sender"></span>
-          </div>
-          <p class="studio-hint">Ảnh upload được xử lý Chibi ngay trên trình duyệt của bạn.</p>
-        </div>
-
-        <!-- Controls -->
-        <div class="studio-controls-col">
-          <div class="studio-field">
-            <span class="studio-label">1. Chọn mẫu thiệp</span>
-            <div id="studio-theme-list" class="studio-pills"></div>
-          </div>
-
-          <div class="studio-field">
-            <span class="studio-label">2. Chọn khung Chibi Noel &amp; tải ảnh lên</span>
-            <div id="studio-costume-list" class="studio-pills"></div>
-            <div class="studio-upload-row">
-              <label class="letter-btn letter-btn--outline studio-upload-btn" for="studio-photo-input">
-                <span>Chọn ảnh chân dung</span>
-                <input id="studio-photo-input" type="file" accept="image/*" hidden />
-              </label>
-              <label class="studio-slider-wrap">
-                <span>Độ nét Chibi</span>
-                <input id="studio-intensity" type="range" min="15" max="100" value="70" />
-              </label>
-            </div>
-          </div>
-
-          <div class="studio-field">
-            <label class="studio-label" for="studio-sender">3. Tên người gửi</label>
-            <input id="studio-sender" class="studio-input" type="text" maxlength="40" placeholder="Ví dụ: Quang gửi tặng bạn" />
-          </div>
-
-          <div class="studio-field">
-            <label class="studio-label" for="studio-wish">4. Lời chúc Giáng Sinh</label>
-            <textarea id="studio-wish" class="studio-textarea" rows="3" maxlength="200" placeholder="Viết lời chúc ấm áp của bạn..."></textarea>
-          </div>
-
-          <p id="studio-limit-note" class="studio-limit-note hidden">
-            Cây thông đã đủ 8 thiệp treo rồi — hãy bấm vào 1 thiệp trên cây để gỡ bớt trước nhé!
-          </p>
-
-          <div class="studio-actions">
-            <button id="studio-drag-btn" class="letter-btn letter-btn--crimson" type="button">
-              <span>Kéo lên cây thông</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
-  </div>
-
-  <!-- Floating Drag-and-Drop Ornament Proxy -->
-  <div id="drag-proxy" class="drag-proxy hidden" data-theme="wax-crimson" aria-hidden="true">
-    <span class="ornament-hook"></span>
-    <img src="" alt="" />
-    <span class="drag-proxy-tip">Thả lên tán thông</span>
-  </div>
+    </div>
+  </section>
 
   <!-- Optional GSAP 3 for silky timeline choreography (app.js includes graceful native fallback if offline) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <!-- Asset Manifest, Audio, Data, Character Rig, Sky Ambience, Chibi Studio & Core Choreography -->
+  <!-- Asset Manifest, Audio, Data, Character Rig, Sky Ambience, Cabin Window Peek & Core Choreography -->
   <script src="js/artManifest.js" defer></script>
   <script src="js/musicBox.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/santa.js" defer></script>
   <script src="js/sky.js" defer></script>
-  <script src="js/chibiStylizer.js" defer></script>
-  <script src="js/treeCards.js" defer></script>
+  <script src="js/cabinPeek.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

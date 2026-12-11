@@ -516,9 +516,9 @@ body {
 
 .cabin-wrap {
   position: absolute;
-  right: clamp(4%, 9.5vw, 13%);
-  bottom: clamp(27%, 31.5vh, 36.5%);
-  width: clamp(150px, 16.5vw, 275px);
+  right: clamp(4.5%, 8.8vw, 12.5%);
+  bottom: clamp(27%, 31vh, 35.5%);
+  width: clamp(132px, 13.8vw, 224px);
   pointer-events: none;
 }
 
@@ -765,25 +765,30 @@ body.is-finale .masthead-subtitle {
   mix-blend-mode: soft-light;
 }
 
-/* Unified Coordinate Anchor keeping Tree, Lantern, and Parcels locked together */
+/* Unified Tree-Anchored Coordinate System:
+   --tree-h (100% visible Christmas tree height) is the primary reference unit.
+   Every foreground prop, Santa, lantern, log, gift parcel, and hanging card
+   derives its exact size and ground-anchored offset from --tree-h. */
 .clearing-anchor {
+  --tree-h: min(70vh, 710px, calc(94vw / 1.12));
+  --ground-y: calc(var(--tree-h) * 0.085);
   position: absolute;
   left: 50%;
-  bottom: clamp(22px, 3vh, 38px);
+  bottom: clamp(22px, 3vh, 40px);
   transform: translateX(-50%);
-  width: min(92vw, 880px);
-  height: min(79vh, 840px);
+  width: calc(var(--tree-h) * 1.12);
+  height: calc(var(--tree-h) * 1.10);
   z-index: 3;
   pointer-events: none;
 }
 
-/* Hero Painted Christmas Tree */
+/* Hero Painted Christmas Tree (100% Primary Focal Unit) */
 .hero-tree-wrap {
   position: absolute;
   left: 50%;
-  bottom: 8.5%;
+  bottom: var(--ground-y);
   transform: translateX(-50%);
-  height: 90.5%;
+  height: var(--tree-h);
   aspect-ratio: 732 / 1027;
   z-index: 3;
   pointer-events: none;
@@ -794,8 +799,8 @@ body.is-finale .masthead-subtitle {
   inset: 6% -14% 4% -14%;
   background: radial-gradient(
     ellipse at 50% 54%,
-    rgba(231, 189, 115, 0.26) 0%,
-    rgba(231, 189, 115, 0.09) 46%,
+    rgba(231, 189, 115, 0.28) 0%,
+    rgba(231, 189, 115, 0.1) 46%,
     rgba(7, 19, 34, 0) 74%
   );
   z-index: 0;
@@ -805,16 +810,16 @@ body.is-finale .masthead-subtitle {
 .tree-snow-shadow {
   position: absolute;
   left: 50%;
-  bottom: -2.2%;
+  bottom: -2.4%;
   transform: translateX(-50%);
-  width: 78%;
-  height: 9%;
+  width: 74%;
+  height: 7.5%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(11, 27, 44, 0.62) 0%,
-    rgba(18, 42, 64, 0.28) 55%,
-    rgba(18, 42, 64, 0) 80%
+    rgba(8, 22, 38, 0.68) 0%,
+    rgba(14, 34, 54, 0.32) 52%,
+    rgba(14, 34, 54, 0) 80%
   );
   z-index: 1;
 }
@@ -826,7 +831,7 @@ body.is-finale .masthead-subtitle {
   object-fit: contain;
   display: block;
   z-index: 2;
-  filter: drop-shadow(0 14px 28px rgba(4, 11, 20, 0.58));
+  filter: drop-shadow(0 14px 28px rgba(4, 11, 20, 0.56));
 }
 
 .tree-lights-canvas {
@@ -839,13 +844,15 @@ body.is-finale .masthead-subtitle {
   mix-blend-mode: screen;
 }
 
-/* Weathered Brass Oil Lantern Prop — glowing beside Tiny Santa's log bench */
+/* Weathered Brass Oil Lantern Prop — 7.5% of tree height, tucked left of Santa's log */
 .lantern-prop {
+  --el-h: calc(var(--tree-h) * 0.075);
+  --el-w: calc(var(--el-h) * 0.5125);
   position: absolute;
-  left: -5.2%;
-  bottom: 11.8%;
-  width: clamp(50px, 5vw, 68px);
-  aspect-ratio: 287 / 560;
+  left: calc(50% + var(--tree-h) * -0.445 - var(--el-w) / 2);
+  bottom: calc(var(--ground-y) + var(--tree-h) * 0.008);
+  width: var(--el-w);
+  height: var(--el-h);
   z-index: 5;
   pointer-events: none;
 }
@@ -857,22 +864,23 @@ body.is-finale .masthead-subtitle {
   object-fit: contain;
   display: block;
   z-index: 2;
-  filter: drop-shadow(0 8px 14px rgba(7, 19, 34, 0.62));
+  filter: drop-shadow(0 4px 8px rgba(6, 16, 28, 0.58));
 }
 
 .lantern-snow-shadow {
   position: absolute;
   left: 50%;
-  bottom: -7%;
+  bottom: -6%;
   transform: translateX(-50%);
-  width: 125%;
-  height: 18%;
+  width: 138%;
+  height: 22%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(9, 24, 40, 0.58) 0%,
-    rgba(231, 189, 115, 0.22) 52%,
-    rgba(9, 24, 40, 0) 78%
+    rgba(6, 17, 30, 0.68) 0%,
+    rgba(16, 36, 56, 0.28) 46%,
+    rgba(231, 189, 115, 0.14) 68%,
+    rgba(9, 24, 40, 0) 86%
   );
   z-index: 1;
 }
@@ -880,14 +888,14 @@ body.is-finale .masthead-subtitle {
 .lantern-flame-halo {
   position: absolute;
   left: 50%;
-  top: 54%;
-  width: 240%;
-  height: 130%;
+  top: 56%;
+  width: 260%;
+  height: 145%;
   transform: translate(-50%, -50%);
   background: radial-gradient(
     circle,
-    rgba(255, 222, 148, 0.48) 0%,
-    rgba(231, 189, 115, 0.18) 44%,
+    rgba(255, 224, 152, 0.44) 0%,
+    rgba(231, 189, 115, 0.16) 44%,
     rgba(231, 189, 115, 0) 74%
   );
   mix-blend-mode: screen;
@@ -911,22 +919,26 @@ body.is-finale .masthead-subtitle {
 }
 
 /* ==========================================================================
-   5. Organic Asymmetric Cluster of 6 Unique Painterly Gift Parcels + Tiny Santa
+   5. Compact 3-Depth Semicircular Cluster of 6 Parcels + Tiny Santa
    ========================================================================== */
 .parcels-cluster {
   position: absolute;
   inset: 0;
   z-index: 7;
   pointer-events: none;
-  --santa-h: 0.19;
+  /* Hc = 1.10 * --tree-h -> 0.154 * 1.10 = 16.94% of tree height (standing Santa) */
+  --santa-h: 0.154;
 }
 
-/* Tiny Santa's Wooden Log Bench & Animated Character Layer */
+/* Tiny Santa's Wooden Log Bench (7.2% of tree height, exact seat & boot contact) */
 .santa-log {
+  --el-h: calc(var(--tree-h) * 0.072);
+  --el-w: calc(var(--el-h) * 1.7978);
   position: absolute;
-  left: 4.5%;
-  bottom: 10.5%;
-  width: clamp(92px, 9.6vw, 134px);
+  left: calc(50% + var(--tree-h) * -0.352 - var(--el-w) / 2);
+  bottom: calc(var(--ground-y) + var(--tree-h) * -0.020);
+  width: var(--el-w);
+  height: var(--el-h);
   pointer-events: none;
   z-index: 120;
 }
@@ -934,16 +946,16 @@ body.is-finale .masthead-subtitle {
 .santa-log-shadow {
   position: absolute;
   left: 50%;
-  bottom: -8%;
-  width: 108%;
-  height: 28%;
+  bottom: -9%;
+  width: 110%;
+  height: 30%;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(7, 19, 34, 0.62) 0%,
-    rgba(14, 34, 54, 0.24) 55%,
-    rgba(14, 34, 54, 0) 80%
+    rgba(6, 16, 28, 0.72) 0%,
+    rgba(12, 30, 48, 0.34) 50%,
+    rgba(12, 30, 48, 0) 82%
   );
   z-index: 0;
 }
@@ -951,10 +963,11 @@ body.is-finale .masthead-subtitle {
 .santa-log-img {
   position: relative;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
   display: block;
   z-index: 1;
-  filter: drop-shadow(0 6px 12px rgba(6, 15, 28, 0.56));
+  filter: drop-shadow(0 5px 9px rgba(6, 15, 28, 0.56));
 }
 
 .santa-actor {
@@ -972,17 +985,28 @@ body.is-finale .masthead-subtitle {
 
 .gift-box {
   position: absolute;
+  width: var(--el-w);
+  height: var(--el-h);
+  left: calc(50% + var(--tree-h) * var(--dx, 0) - var(--el-w) / 2);
+  bottom: calc(var(--ground-y) + var(--tree-h) * var(--dy, 0));
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
   pointer-events: auto;
   transform: rotate(var(--rest-tilt, 0deg));
-  transform-origin: 50% 82%;
+  transform-origin: 50% 88%;
   transition:
     transform 320ms var(--ease-cinematic),
     filter 320ms var(--ease-gentle);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Generous invisible touch/click target without altering layout metrics or visual scale */
+.gift-box::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
 }
 
 .gift-box:focus-visible {
@@ -994,27 +1018,28 @@ body.is-finale .masthead-subtitle {
 .parcel-img {
   position: relative;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
   display: block;
   z-index: 2;
-  filter: drop-shadow(0 8px 14px rgba(7, 19, 34, 0.52));
+  filter: drop-shadow(0 4px 8px rgba(6, 16, 28, 0.54));
   transition: filter 320ms var(--ease-gentle);
 }
 
-/* Physical snow-hollow contact shadow beneath each parcel */
+/* Grounded snow-hollow contact shadow beneath each parcel */
 .parcel-snow-shadow {
   position: absolute;
   left: 50%;
-  bottom: -5%;
+  bottom: -6%;
   transform: translateX(-50%);
-  width: 96%;
-  height: 22%;
+  width: 106%;
+  height: 26%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(9, 23, 39, 0.64) 0%,
-    rgba(16, 38, 60, 0.28) 54%,
-    rgba(16, 38, 60, 0) 78%
+    rgba(6, 17, 31, 0.76) 0%,
+    rgba(13, 32, 52, 0.36) 50%,
+    rgba(13, 32, 52, 0) 80%
   );
   z-index: 0;
   pointer-events: none;
@@ -1026,12 +1051,12 @@ body.is-finale .masthead-subtitle {
 /* Warm golden miracle rim aura on hover / opening */
 .parcel-golden-aura {
   position: absolute;
-  inset: -18%;
+  inset: -24%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(247, 223, 176, 0.56) 0%,
-    rgba(231, 189, 115, 0.22) 45%,
+    rgba(247, 223, 176, 0.54) 0%,
+    rgba(231, 189, 115, 0.2) 45%,
     rgba(231, 189, 115, 0) 72%
   );
   opacity: 0;
@@ -1042,7 +1067,7 @@ body.is-finale .masthead-subtitle {
 
 .gift-box:hover,
 .gift-box.is-highlighted {
-  transform: translateY(-8px) scale(1.048) rotate(var(--hover-tilt, 0deg));
+  transform: translateY(-6px) scale(1.065) rotate(var(--hover-tilt, 0deg));
   z-index: 1200 !important;
 }
 
@@ -1056,14 +1081,14 @@ body.is-finale .masthead-subtitle {
 .gift-box:hover .parcel-img,
 .gift-box.is-highlighted .parcel-img {
   filter:
-    drop-shadow(0 14px 22px rgba(7, 19, 34, 0.58))
-    drop-shadow(0 0 18px rgba(231, 189, 115, 0.58));
+    drop-shadow(0 10px 16px rgba(6, 16, 28, 0.56))
+    drop-shadow(0 0 14px rgba(231, 189, 115, 0.62));
 }
 
 .gift-box:hover .parcel-snow-shadow,
 .gift-box.is-highlighted .parcel-snow-shadow {
-  transform: translateX(-50%) scale(0.88);
-  opacity: 0.72;
+  transform: translateX(-50%) scale(0.86);
+  opacity: 0.68;
 }
 
 /* Delivery Lock & Independent Gift Lifecycle States */
@@ -1080,23 +1105,23 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-golden-aura {
 }
 
 body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
-  filter: drop-shadow(0 8px 14px rgba(7, 19, 34, 0.52));
+  filter: drop-shadow(0 4px 8px rgba(6, 16, 28, 0.54));
 }
 
 .gift-box.is-selected {
-  transform: translateY(-6px) scale(1.06) rotate(var(--hover-tilt, 0deg));
+  transform: translateY(-5px) scale(1.08) rotate(var(--hover-tilt, 0deg));
   z-index: 1150 !important;
 }
 
 .gift-box.is-selected .parcel-golden-aura {
-  transform: scale(1.28);
+  transform: scale(1.3);
 }
 
 .gift-box.is-selected .parcel-img {
   filter:
-    brightness(1.1)
-    drop-shadow(0 12px 20px rgba(7, 19, 34, 0.56))
-    drop-shadow(0 0 26px rgba(247, 223, 176, 0.85));
+    brightness(1.12)
+    drop-shadow(0 10px 16px rgba(6, 16, 28, 0.56))
+    drop-shadow(0 0 22px rgba(247, 223, 176, 0.88));
 }
 
 /* Permanently removed from the snowbank while remaining gifts keep their exact coordinates */
@@ -1107,65 +1132,83 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
   pointer-events: none !important;
 }
 
-/* Organic 2-Depth Positions around Tree Base (No rigid horizontal line!) */
-/* Back-Left Tier: Tall Alpine Emerald Velvet */
+/* Compact Organic 3-Depth Semicircular Cluster beneath the Tree Canopy:
+   Depth 1 (Back, Large 10–12%):  parcel--5 (left), parcel--6 (right) — framing tree trunk
+   Depth 2 (Mid,  Medium 7–9%):   parcel--3 (mid-left), parcel--4 (mid-right) — trunk peeks between
+   Depth 3 (Front, Small 5–6%):   parcel--1 (front-left), parcel--2 (front-right) — crescent ends */
+
+/* Depth 1 — Back-Left Large (11.2% of tree height, aspect 431/560) */
 .parcel--5 {
-  left: 15.8%;
-  bottom: 11.4%;
-  width: clamp(82px, 8.5vw, 118px);
+  --el-h: calc(var(--tree-h) * 0.112);
+  --el-w: calc(var(--el-h) * 0.7696);
+  --dx: -0.168;
+  --dy: 0.026;
+  --rest-tilt: -1.6deg;
+  --hover-tilt: -0.3deg;
   z-index: 6;
-  --rest-tilt: -2.2deg;
-  --hover-tilt: -0.5deg;
 }
 
-/* Mid-Left Tier: Deep Pine & Champagne Gold Brocade */
-.parcel--3 {
-  left: 33.4%;
-  bottom: 12.8%;
-  width: clamp(94px, 9.8vw, 136px);
+.parcel--5 .parcel-img {
+  filter: brightness(0.95) drop-shadow(0 4px 8px rgba(6, 16, 28, 0.56));
+}
+
+/* Depth 1 — Back-Right Large (10.4% of tree height, aspect 560/544) */
+.parcel--6 {
+  --el-h: calc(var(--tree-h) * 0.104);
+  --el-w: calc(var(--el-h) * 1.0294);
+  --dx: 0.162;
+  --dy: 0.022;
+  --rest-tilt: 1.4deg;
+  --hover-tilt: 0.3deg;
   z-index: 6;
+}
+
+.parcel--6 .parcel-img {
+  filter: brightness(0.96) drop-shadow(0 4px 8px rgba(6, 16, 28, 0.56));
+}
+
+/* Depth 2 — Mid-Left Medium (8.0% of tree height, aspect 560/431) */
+.parcel--3 {
+  --el-h: calc(var(--tree-h) * 0.080);
+  --el-w: calc(var(--el-h) * 1.2993);
+  --dx: -0.076;
+  --dy: -0.008;
+  --rest-tilt: 1.2deg;
+  --hover-tilt: 0deg;
+  z-index: 8;
+}
+
+/* Depth 2 — Mid-Right Medium Hero (8.6% of tree height, aspect 560/431) */
+.parcel--4 {
+  --el-h: calc(var(--tree-h) * 0.086);
+  --el-w: calc(var(--el-h) * 1.2993);
+  --dx: 0.084;
+  --dy: -0.015;
+  --rest-tilt: -1.1deg;
+  --hover-tilt: 0.2deg;
+  z-index: 8;
+}
+
+/* Depth 3 — Front-Left Small (6.0% of tree height, aspect 548/560) */
+.parcel--1 {
+  --el-h: calc(var(--tree-h) * 0.060);
+  --el-w: calc(var(--el-h) * 0.9786);
+  --dx: -0.174;
+  --dy: -0.028;
   --rest-tilt: 1.6deg;
   --hover-tilt: 0deg;
+  z-index: 10;
 }
 
-/* Mid-Right Tier: Cozy Ivory Linen & Brass Jingle Bells */
-.parcel--6 {
-  left: 57.6%;
-  bottom: 11.2%;
-  width: clamp(90px, 9.4vw, 130px);
-  z-index: 6;
-  --rest-tilt: -1.5deg;
-  --hover-tilt: 0.6deg;
-}
-
-/* Front-Left Foreground: Velvet Crimson Cube */
-.parcel--1 {
-  left: 23.8%;
-  bottom: 1.4%;
-  width: clamp(94px, 9.8vw, 136px);
-  z-index: 8;
-  --rest-tilt: 1.8deg;
-  --hover-tilt: 0deg;
-}
-
-/* Front-Center Hero Foreground: Wide Heirloom Antique-Gold Damask */
-.parcel--4 {
-  left: 43.8%;
-  bottom: 0.6%;
-  width: clamp(112px, 11.6vw, 162px);
-  z-index: 9;
-  --rest-tilt: -1deg;
-  --hover-tilt: 0.4deg;
-}
-
-/* Front-Right Foreground: Vintage Ivory Parchment & Red Wax Seal */
+/* Depth 3 — Front-Right Small (5.6% of tree height, aspect 560/451) */
 .parcel--2 {
-  left: 68.6%;
-  bottom: 3.2%;
-  width: clamp(100px, 10.4vw, 144px);
-  z-index: 8;
-  --rest-tilt: 2.4deg;
-  --hover-tilt: 0.8deg;
+  --el-h: calc(var(--tree-h) * 0.056);
+  --el-w: calc(var(--el-h) * 1.2417);
+  --dx: 0.188;
+  --dy: -0.030;
+  --rest-tilt: -1.8deg;
+  --hover-tilt: -0.4deg;
+  z-index: 10;
 }
 
 /* Magical Gift-Opening Animation States (.opening & .opened) */
@@ -1684,15 +1727,14 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
   }
 
   .cabin-wrap {
-    right: clamp(3.5%, 8vw, 11%);
-    bottom: clamp(26%, 30.5vh, 35%);
-    width: clamp(140px, 15.5vw, 235px);
+    right: clamp(3.5%, 7.5vw, 10.5%);
+    bottom: clamp(26%, 30vh, 34%);
+    width: clamp(124px, 13vw, 198px);
   }
 
   .clearing-anchor {
-    bottom: 22px;
-    height: 79vh;
-    width: min(90vw, 820px);
+    --tree-h: min(67vh, 635px, calc(94vw / 1.12));
+    bottom: clamp(18px, 2.5vh, 28px);
   }
 }
 
@@ -1707,38 +1749,38 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
   }
 
   .sky-moon {
-    left: 26px;
-    top: 238px;
-    width: 68px;
+    left: 24px;
+    top: 214px;
+    width: 64px;
   }
 
   .sky-cloud--1 {
-    top: 252px;
-    width: 195px;
-    opacity: 0.48;
+    top: 230px;
+    width: 190px;
+    opacity: 0.44;
   }
 
   .sky-cloud--2 {
-    top: 178px;
-    width: 220px;
-    opacity: 0.34;
-  }
-
-  .sky-cloud--3 {
-    top: 280px;
-    width: 170px;
+    top: 170px;
+    width: 215px;
     opacity: 0.32;
   }
 
+  .sky-cloud--3 {
+    top: 262px;
+    width: 165px;
+    opacity: 0.28;
+  }
+
   .cabin-wrap {
-    right: 2%;
-    bottom: 37.5%;
-    width: 112px;
+    right: 2.5%;
+    bottom: 36.5%;
+    width: 98px;
   }
 
   .smoke-canvas {
-    width: 64px;
-    height: 118px;
+    width: 58px;
+    height: 108px;
   }
 
   .fg-bough--left {
@@ -1756,7 +1798,7 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
   }
 
   .postcard-masthead {
-    top: 62px;
+    top: 58px;
     width: 90vw;
   }
 
@@ -1780,73 +1822,22 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
   }
 
   .snowdrift-ground {
-    height: clamp(235px, 35vh, 330px);
+    height: clamp(220px, 33vh, 310px);
     bottom: -2%;
   }
 
+  /* Unified proportional scale on mobile: every object scales strictly with --tree-h */
   .clearing-anchor {
-    width: min(96vw, 410px);
-    height: min(72vh, 605px);
-    bottom: 28px;
+    --tree-h: min(56vh, 430px, calc(96vw / 0.98));
+    --ground-y: calc(var(--tree-h) * 0.095);
+    width: min(98vw, calc(var(--tree-h) * 1.04));
+    height: calc(var(--tree-h) * 1.11);
+    bottom: clamp(34px, 5vh, 52px);
   }
 
   .parcels-cluster {
-    --santa-h: 0.165;
-  }
-
-  .santa-log {
-    left: 1.8%;
-    bottom: 15.5%;
-    width: 68px;
-  }
-
-  .hero-tree-wrap {
-    bottom: 16.5%;
-    height: 76%;
-  }
-
-  .lantern-prop {
-    left: 16.5%;
-    bottom: 26%;
-    width: 34px;
-    z-index: 4;
-  }
-
-  /* Organic 2-tier woodland arc on mobile snowbank (every parcel >= 84px touch target) */
-  .parcel--5 {
-    left: 11%;
-    bottom: 14.5%;
-    width: 84px;
-  }
-
-  .parcel--3 {
-    left: 38%;
-    bottom: 16.2%;
-    width: 94px;
-  }
-
-  .parcel--6 {
-    left: 68%;
-    bottom: 14.8%;
-    width: 88px;
-  }
-
-  .parcel--1 {
-    left: 5%;
-    bottom: 2.2%;
-    width: 92px;
-  }
-
-  .parcel--4 {
-    left: 35.5%;
-    bottom: 1%;
-    width: 112px;
-  }
-
-  .parcel--2 {
-    left: 68.5%;
-    bottom: 2.8%;
-    width: 96px;
+    /* Hc = 1.11 * --tree-h -> 0.153 * 1.11 = 17.0% of tree height */
+    --santa-h: 0.153;
   }
 
   .postcard-caption {
@@ -1951,12 +1942,11 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
 }
 
 /* ==========================================================================
-   10. Diverse Card Themes, Ground-Scattered Cards, Tree Ornaments & Studio
+   10. Diverse Card Themes & Tree-Hanging Greeting Cards
    ========================================================================== */
 
 /* 4 Cohesive Painterly Card Themes */
-.christmas-letter[data-theme='midnight-star'],
-.studio-preview-card[data-theme='midnight-star'] {
+.christmas-letter[data-theme='midnight-star'] {
   background:
     radial-gradient(circle at 18% 16%, rgba(231, 189, 115, 0.14), transparent 54%),
     linear-gradient(165deg, #0e243d 0%, #071322 100%);
@@ -1999,8 +1989,7 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
   background-color: rgba(231, 189, 115, 0.14);
 }
 
-.christmas-letter[data-theme='pine-kraft'],
-.studio-preview-card[data-theme='pine-kraft'] {
+.christmas-letter[data-theme='pine-kraft'] {
   background:
     radial-gradient(circle at 80% 18%, rgba(255, 245, 224, 0.3), transparent 55%),
     linear-gradient(165deg, #e5d0ae 0%, #cfb286 100%);
@@ -2022,8 +2011,7 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
   color: #123d32;
 }
 
-.christmas-letter[data-theme='royal-velvet'],
-.studio-preview-card[data-theme='royal-velvet'] {
+.christmas-letter[data-theme='royal-velvet'] {
   background:
     radial-gradient(circle at 22% 18%, rgba(231, 189, 115, 0.16), transparent 52%),
     linear-gradient(165deg, #8b2229 0%, #5a1318 100%);
@@ -2066,466 +2054,605 @@ body.is-delivering .gift-box:not(.is-selected):hover .parcel-img {
   background-color: rgba(231, 189, 115, 0.14);
 }
 
-/* Ground-Scattered Painterly Mini Cards / Envelopes */
-.ground-cards-layer {
+/* Heirloom Hanging Greeting Cards attached to Middle & Lower-Middle Spruce Branches */
+.tree-hanging-cards {
   position: absolute;
   inset: 0;
-  z-index: 95;
+  z-index: 5;
   pointer-events: none;
 }
 
-.ground-card {
+.tree-hanging-card {
+  --hc-w: calc(var(--tree-h) * 0.041 * var(--hc-scale, 1));
+  --hc-string-h: calc(var(--tree-h) * 0.018);
   position: absolute;
-  width: clamp(44px, 4.4vw, 62px);
-  height: clamp(32px, 3.2vw, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--hc-w);
   padding: 0;
   border: none;
   background: none;
   cursor: pointer;
   pointer-events: auto;
-  transform: rotate(var(--gc-tilt, -6deg));
-  transition: transform 260ms var(--ease-cinematic), filter 260ms var(--ease-gentle), opacity 300ms ease;
+  transform: translateX(-50%) rotate(var(--hc-tilt, 0deg));
+  transform-origin: 50% 0%;
+  animation: hangingCardSway 5.4s ease-in-out var(--hc-delay, 0s) infinite alternate;
+  transition: filter 280ms var(--ease-gentle), opacity 280ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.ground-card:hover,
-.ground-card:focus-visible {
-  transform: translateY(-5px) scale(1.1) rotate(0deg);
-  filter: drop-shadow(0 0 12px rgba(231, 189, 115, 0.72));
-  outline: none;
-  z-index: 400;
-}
-
-.gc-shadow {
+/* Generous invisible click/tap zone on delicate hanging envelopes */
+.tree-hanging-card::after {
+  content: '';
   position: absolute;
-  left: 8%;
-  right: 8%;
-  bottom: -14%;
-  height: 36%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(7, 19, 34, 0.56) 0%, rgba(7, 19, 34, 0) 76%);
+  inset: -8px;
 }
 
-.gc-paper {
+.tree-hanging-card:focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Tiny antique-brass branch clasp / ribbon pin anchoring card onto the spruce bough */
+.hc-clasp {
+  position: relative;
+  display: block;
+  width: clamp(4px, calc(var(--tree-h) * 0.0085), 7px);
+  height: clamp(4px, calc(var(--tree-h) * 0.0085), 7px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f7dfb0 0%, #c89444 65%, #6e4a1c 100%);
+  box-shadow:
+    0 1px 3px rgba(4, 10, 18, 0.85),
+    0 0 4px rgba(231, 189, 115, 0.45);
+  z-index: 2;
+}
+
+/* Delicate antique-gold silk hanging cord connecting clasp to envelope */
+.hc-string {
+  display: block;
+  width: 1.5px;
+  height: var(--hc-string-h);
+  margin-top: -1px;
+  margin-bottom: -1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(247, 223, 176, 0.92) 0%,
+    rgba(205, 160, 84, 0.88) 100%
+  );
+  box-shadow: 0 1px 2px rgba(4, 10, 18, 0.7);
+  z-index: 1;
+}
+
+.hc-envelope {
   position: relative;
   display: block;
   width: 100%;
-  height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(155deg, #f5efe3 0%, #e4d4b4 100%);
-  border: 1.5px solid rgba(231, 189, 115, 0.85);
-  box-shadow: 0 5px 12px rgba(7, 19, 34, 0.45);
-  overflow: hidden;
-}
-
-.ground-card[data-theme='midnight-star'] .gc-paper {
-  background: linear-gradient(155deg, #122b49 0%, #081628 100%);
-  border-color: rgba(231, 189, 115, 0.88);
-}
-
-.ground-card[data-theme='pine-kraft'] .gc-paper {
-  background: linear-gradient(155deg, #dcc299 0%, #c19e6c 100%);
-  border-color: rgba(18, 61, 50, 0.78);
-}
-
-.ground-card[data-theme='royal-velvet'] .gc-paper {
-  background: linear-gradient(155deg, #9d2830 0%, #68171d 100%);
-  border-color: rgba(231, 189, 115, 0.9);
-}
-
-.gc-fold {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  top: -42%;
-  height: 82%;
-  border-bottom: 1.5px solid rgba(231, 189, 115, 0.65);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.gc-seal {
-  position: absolute;
-  left: 50%;
-  top: 52%;
-  width: 10px;
-  height: 10px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #e46066, #962228);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-}
-
-.ground-card[data-theme='royal-velvet'] .gc-seal,
-.ground-card[data-theme='midnight-star'] .gc-seal {
-  background: radial-gradient(circle at 35% 35%, #f7dfb0, #c8943f);
-}
-
-.ground-card.is-opened {
-  opacity: 0.58;
-}
-
-.ground-card.is-surprised {
-  animation: groundCardShake 520ms ease;
-}
-
-@keyframes groundCardShake {
-  0%, 100% { transform: rotate(var(--gc-tilt, 0deg)); }
-  20% { transform: translateY(-6px) rotate(-14deg) scale(1.08); }
-  45% { transform: translateY(-4px) rotate(12deg) scale(1.08); }
-  70% { transform: translateY(-3px) rotate(-8deg) scale(1.04); }
-}
-
-.ground-card--1 { left: 10.5%; bottom: 2.2%; --gc-tilt: -11deg; }
-.ground-card--2 { left: 37.8%; bottom: 4.5%; --gc-tilt: 8deg; }
-.ground-card--3 { left: 58.2%; bottom: 2.8%; --gc-tilt: -7deg; }
-.ground-card--4 { left: 84.8%; bottom: 8.6%; --gc-tilt: 12deg; }
-.ground-card--5 { left: 88.2%; bottom: 16.5%; --gc-tilt: -9deg; }
-
-.ground-toast {
-  position: absolute;
-  left: 50%;
-  bottom: 24%;
-  transform: translateX(-50%);
-  max-width: min(86vw, 340px);
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: rgba(9, 23, 39, 0.92);
-  border: 1px solid rgba(231, 189, 115, 0.65);
-  color: var(--c-ivory);
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  line-height: 1.4;
-  text-align: center;
-  box-shadow: 0 10px 28px rgba(4, 11, 20, 0.65);
-  z-index: 1500;
-  pointer-events: none;
-  animation: veilFadeIn 220ms ease forwards;
-}
-
-/* Tree-Canopy User Ornament Cards */
-.hero-tree-wrap.is-drop-ready .hero-tree-img {
+  aspect-ratio: 44 / 32;
   filter:
-    drop-shadow(0 0 24px rgba(231, 189, 115, 0.65))
-    drop-shadow(0 14px 28px rgba(4, 11, 20, 0.58));
+    brightness(0.92)
+    saturate(0.95)
+    drop-shadow(0 4px 6px rgba(4, 11, 20, 0.82))
+    drop-shadow(0 1px 2px rgba(4, 11, 20, 0.68));
+  transition: transform 300ms var(--ease-cinematic), filter 300ms var(--ease-gentle);
 }
 
-.tree-ornaments {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-}
-
-.tree-ornament-card {
-  position: absolute;
-  width: clamp(44px, 4.4vw, 60px);
-  height: clamp(54px, 5.4vw, 72px);
-  transform: translate(-50%, -18%);
-  transform-origin: 50% 4px;
-  padding: 5px 5px 8px;
-  border-radius: 7px;
-  border: 1.5px solid rgba(231, 189, 115, 0.88);
-  background: linear-gradient(160deg, #f5efe3 0%, #e7d9bf 100%);
-  box-shadow: 0 6px 14px rgba(4, 11, 20, 0.55);
-  cursor: pointer;
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: ornamentSway 4.8s ease-in-out var(--sway-delay, 0s) infinite alternate;
-  transition: filter 220ms ease, transform 220ms ease;
-}
-
-.tree-ornament-card[data-theme='midnight-star'] {
-  background: linear-gradient(160deg, #112a46 0%, #071322 100%);
-}
-
-.tree-ornament-card[data-theme='pine-kraft'] {
-  background: linear-gradient(160deg, #dfc9a6 0%, #c6a574 100%);
-  border-color: #123d32;
-}
-
-.tree-ornament-card[data-theme='royal-velvet'] {
-  background: linear-gradient(160deg, #98252d 0%, #61151a 100%);
-}
-
-.tree-ornament-card:hover,
-.tree-ornament-card:focus-visible {
-  animation-play-state: paused;
-  transform: translate(-50%, -22%) scale(1.14);
-  filter: drop-shadow(0 0 14px rgba(247, 223, 176, 0.85));
-  outline: none;
-  z-index: 20;
-}
-
-.ornament-hook {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  width: 8px;
-  height: 10px;
-  transform: translateX(-50%);
-  border: 2px solid #e7bd73;
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-}
-
-.ornament-avatar {
+.hc-svg {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  display: block;
+  overflow: visible;
 }
 
-@keyframes ornamentSway {
-  0% { transform: translate(-50%, -18%) rotate(-2.5deg); }
-  100% { transform: translate(-50%, -18%) rotate(2.5deg); }
+/* Painterly Theme Palettes matching the established Christmas postcard art direction */
+.tree-hanging-card[data-theme='wax-crimson'] .hc-body {
+  fill: #e4d5b7;
+  stroke: rgba(196, 152, 82, 0.84);
+  stroke-width: 1.1;
+}
+.tree-hanging-card[data-theme='wax-crimson'] .hc-trim {
+  fill: none;
+  stroke: rgba(164, 48, 54, 0.3);
+  stroke-width: 0.75;
+}
+.tree-hanging-card[data-theme='wax-crimson'] .hc-flap {
+  fill: rgba(218, 201, 168, 0.94);
+  stroke: rgba(160, 122, 64, 0.76);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.tree-hanging-card[data-theme='wax-crimson'] .hc-seal {
+  fill: #98272d;
+}
+.tree-hanging-card[data-theme='wax-crimson'] .hc-seal-inner {
+  fill: #cc4a51;
 }
 
-/* Drag Proxy */
-.drag-proxy {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 68px;
-  padding: 6px;
-  border-radius: 8px;
-  border: 2px solid #e7bd73;
-  background: #f5efe3;
-  box-shadow: 0 14px 32px rgba(4, 11, 20, 0.72);
-  pointer-events: none;
-  z-index: 2200;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+.tree-hanging-card[data-theme='pine-kraft'] .hc-body {
+  fill: #cfb182;
+  stroke: rgba(18, 61, 50, 0.76);
+  stroke-width: 1.1;
+}
+.tree-hanging-card[data-theme='pine-kraft'] .hc-trim {
+  fill: none;
+  stroke: rgba(231, 189, 115, 0.56);
+  stroke-width: 0.75;
+}
+.tree-hanging-card[data-theme='pine-kraft'] .hc-flap {
+  fill: rgba(192, 159, 110, 0.92);
+  stroke: rgba(88, 66, 38, 0.72);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.tree-hanging-card[data-theme='pine-kraft'] .hc-seal {
+  fill: #154539;
+}
+.tree-hanging-card[data-theme='pine-kraft'] .hc-seal-inner {
+  fill: #e7bd73;
 }
 
-.drag-proxy img {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: block;
+.tree-hanging-card[data-theme='midnight-star'] .hc-body {
+  fill: #163254;
+  stroke: rgba(238, 198, 126, 0.92);
+  stroke-width: 1.2;
+}
+.tree-hanging-card[data-theme='midnight-star'] .hc-trim {
+  fill: none;
+  stroke: rgba(238, 198, 126, 0.44);
+  stroke-width: 0.75;
+}
+.tree-hanging-card[data-theme='midnight-star'] .hc-flap {
+  fill: rgba(28, 56, 90, 0.94);
+  stroke: rgba(238, 198, 126, 0.84);
+  stroke-width: 1.05;
+  stroke-linejoin: round;
+}
+.tree-hanging-card[data-theme='midnight-star'] .hc-star-seal {
+  fill: #f2cf88;
 }
 
-.drag-proxy-tip {
-  font-family: var(--font-sans);
-  font-size: 0.62rem;
-  font-weight: 600;
-  color: #2e1e17;
-  white-space: nowrap;
+.tree-hanging-card[data-theme='royal-velvet'] .hc-body {
+  fill: #84232a;
+  stroke: rgba(231, 189, 115, 0.88);
+  stroke-width: 1.15;
+}
+.tree-hanging-card[data-theme='royal-velvet'] .hc-trim {
+  fill: none;
+  stroke: rgba(247, 223, 176, 0.38);
+  stroke-width: 0.75;
+}
+.tree-hanging-card[data-theme='royal-velvet'] .hc-flap {
+  fill: rgba(114, 28, 34, 0.94);
+  stroke: rgba(231, 189, 115, 0.78);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.tree-hanging-card[data-theme='royal-velvet'] .hc-seal {
+  fill: #dfb060;
+}
+.tree-hanging-card[data-theme='royal-velvet'] .hc-seal-inner {
+  fill: #f7dfb0;
 }
 
-/* Secret Cabin Card & Chibi Studio Modal */
-.studio-card {
-  max-width: 780px;
-  padding: 28px 28px 24px;
+/* Distributed organically across middle & lower-middle pine pockets (top 50% uncluttered) */
+.hanging-card--1 { left: 34.5%; top: 51.0%; --hc-tilt: -3.6deg; --hc-delay: 0.0s; --hc-scale: 0.98; }
+.hanging-card--2 { left: 65.0%; top: 52.2%; --hc-tilt: 3.4deg;  --hc-delay: 0.8s; --hc-scale: 0.95; }
+.hanging-card--3 { left: 48.2%; top: 57.6%; --hc-tilt: -2.4deg; --hc-delay: 1.5s; --hc-scale: 0.97; }
+.hanging-card--4 { left: 30.2%; top: 65.6%; --hc-tilt: 3.6deg;  --hc-delay: 2.2s; --hc-scale: 1.00; }
+.hanging-card--5 { left: 54.8%; top: 71.8%; --hc-tilt: -2.8deg; --hc-delay: 2.9s; --hc-scale: 0.98; }
+.hanging-card--6 { left: 71.5%; top: 67.2%; --hc-tilt: 3.0deg;  --hc-delay: 3.6s; --hc-scale: 0.95; }
+
+@keyframes hangingCardSway {
+  0% {
+    transform: translateX(-50%) rotate(calc(var(--hc-tilt, 0deg) - 2.2deg));
+  }
+  100% {
+    transform: translateX(-50%) rotate(calc(var(--hc-tilt, 0deg) + 2.2deg));
+  }
 }
 
-.studio-header {
-  text-align: center;
-  margin-bottom: 18px;
+/* Hover / Linked-Gift Shimmer */
+.tree-hanging-card:hover,
+.tree-hanging-card:focus-visible,
+.tree-hanging-card.is-linked-hover {
+  z-index: 16;
 }
 
-.studio-eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
-  color: var(--c-crimson);
-  margin: 0 0 4px;
+.tree-hanging-card:hover .hc-envelope,
+.tree-hanging-card:focus-visible .hc-envelope,
+.tree-hanging-card.is-linked-hover .hc-envelope {
+  transform: scale(1.16);
+  filter:
+    drop-shadow(0 5px 8px rgba(4, 11, 20, 0.72))
+    drop-shadow(0 0 11px rgba(247, 223, 176, 0.86));
 }
 
-.studio-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.4vw, 1.95rem);
-  font-weight: 600;
-  margin: 0;
-  color: var(--c-ink);
+/* Magical Awakening Glow when Santa delivers the corresponding gift */
+.tree-hanging-card.is-awakening {
+  z-index: 24;
+  animation: hangingCardAwaken 760ms var(--ease-cinematic) forwards;
 }
 
-.studio-grid {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 22px;
-  align-items: start;
+.tree-hanging-card.is-awakening .hc-envelope {
+  transform: scale(1.28);
+  filter:
+    brightness(1.22)
+    drop-shadow(0 0 14px rgba(255, 244, 206, 0.96))
+    drop-shadow(0 0 28px rgba(231, 189, 115, 0.9));
 }
 
-.studio-preview-card {
-  border-radius: 6px;
-  padding: 18px 14px 16px;
-  border: 1.5px solid rgba(181, 55, 61, 0.34);
-  background: linear-gradient(165deg, #f5efe3 0%, #ede0c8 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  box-shadow: 0 10px 24px rgba(7, 19, 34, 0.14);
+@keyframes hangingCardAwaken {
+  0% {
+    transform: translateX(-50%) rotate(var(--hc-tilt, 0deg)) scale(1);
+  }
+  28% {
+    transform: translateX(-50%) rotate(calc(var(--hc-tilt, 0deg) - 7deg)) scale(1.08);
+  }
+  58% {
+    transform: translateX(-50%) rotate(calc(var(--hc-tilt, 0deg) + 6deg)) scale(1.12);
+  }
+  100% {
+    transform: translateX(-50%) rotate(var(--hc-tilt, 0deg)) scale(1.04);
+  }
 }
 
-.studio-preview-img {
-  width: 146px;
-  height: 146px;
-  border-radius: 50%;
-  object-fit: cover;
-  box-shadow: 0 6px 16px rgba(7, 19, 34, 0.28);
+/* Revealed state after its gift is delivered: warm golden candlelight glow remains on branch */
+.tree-hanging-card.is-revealed .hc-envelope {
+  filter:
+    brightness(1.08)
+    drop-shadow(0 4px 6px rgba(4, 11, 20, 0.74))
+    drop-shadow(0 0 8px rgba(231, 189, 115, 0.56));
 }
 
-.studio-preview-wish {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.96rem;
-  line-height: 1.45;
-  margin: 0;
-}
-
-.studio-preview-sender {
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 600;
-  opacity: 0.85;
-}
-
-.studio-hint {
-  margin: 8px 0 0;
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  color: rgba(46, 30, 23, 0.7);
-  text-align: center;
-}
-
-.studio-controls-col {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.studio-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.studio-label {
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--c-pine);
-}
-
-.studio-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.studio-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(18, 61, 50, 0.28);
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--c-ink);
-  font-family: var(--font-sans);
-  font-size: 0.74rem;
-  cursor: pointer;
-  transition: all 180ms ease;
-}
-
-.studio-pill.is-active {
-  background: var(--c-pine);
-  color: var(--c-ivory);
-  border-color: var(--c-pine);
-}
-
-.pill-swatch {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 1px solid;
-}
-
-.studio-upload-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 2px;
-}
-
-.studio-upload-btn {
-  padding: 8px 14px;
-  font-size: 0.76rem;
-}
-
-.studio-slider-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-sans);
-  font-size: 0.74rem;
-  color: var(--c-ink);
-}
-
-.studio-input,
-.studio-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 8px 11px;
-  border-radius: 4px;
-  border: 1px solid rgba(18, 61, 50, 0.3);
-  background: rgba(255, 255, 255, 0.74);
-  color: var(--c-ink);
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-}
-
-.studio-limit-note {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 0.76rem;
-  color: var(--c-crimson);
-}
-
-.studio-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 4px;
+.tree-hanging-card.is-revealed .hc-clasp {
+  box-shadow:
+    0 1px 3px rgba(4, 10, 18, 0.85),
+    0 0 8px rgba(255, 236, 180, 0.85);
 }
 
 @media (max-width: 768px) {
-  .ground-card {
-    width: 38px;
-    height: 28px;
+  .tree-hanging-card {
+    --hc-w: calc(var(--tree-h) * 0.047 * var(--hc-scale, 1));
+  }
+}
+
+/* ==========================================================================
+   11. "Santa's Home — The Warmth Behind the Window" (Full-Bleed 2.5D View)
+   ========================================================================== */
+
+body.is-peeking-cabin .postcard-masthead,
+body.is-peeking-cabin .postcard-caption {
+  opacity: 0 !important;
+  transition: opacity 420ms var(--ease-gentle);
+  pointer-events: none;
+}
+
+body.is-zooming-cabin .cabin-window-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.45);
+  transition: transform 900ms var(--ease-cinematic), opacity 600ms ease;
+}
+
+/* Full-Viewport Cottage Window Experience (edge-to-edge, zero modal card borders or black margins) */
+.cabin-peek {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  overflow: hidden;
+  background-color: #08121f;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 640ms var(--ease-gentle);
+}
+
+.cabin-peek.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.peek-plane {
+  position: absolute;
+  inset: -3.2%;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Layer 1: Cohesive Painterly Interior Environment Plane */
+.peek-plane--room {
+  z-index: 1;
+}
+
+.cabin-interior-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 54%;
+  display: block;
+}
+
+/* Atmospheric heavy-frosted glass warm silhouette (shown only before cabin-interior.png is placed in assets/scene/) */
+.cabin-frosted-fallback {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #0b1624;
+}
+
+.fallback-night-base {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) brightness(0.42) saturate(0.78);
+  transform: scale(1.12);
+}
+
+.fallback-hearth-bloom {
+  position: absolute;
+  left: 48%;
+  top: 60%;
+  width: 46%;
+  height: 54%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 174, 68, 0.56) 0%,
+    rgba(214, 108, 34, 0.28) 42%,
+    rgba(24, 12, 6, 0) 76%
+  );
+  filter: blur(24px);
+}
+
+.fallback-tree-lights-bloom {
+  position: absolute;
+  left: 18%;
+  top: 48%;
+  width: 28%;
+  height: 56%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(247, 206, 120, 0.32) 0%,
+    rgba(18, 61, 50, 0.18) 48%,
+    rgba(7, 19, 34, 0) 78%
+  );
+  filter: blur(22px);
+}
+
+/* Localized firelight reflected strictly on hearth opening & nearby wooden floor planks */
+.hearth-localized-light {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(
+      ellipse 20% 17% at 49.3% 63%,
+      rgba(255, 182, 74, 0.24) 0%,
+      rgba(226, 118, 36, 0.10) 52%,
+      rgba(12, 5, 2, 0) 84%
+    ),
+    radial-gradient(
+      ellipse 26% 11% at 49.3% 83%,
+      rgba(255, 174, 68, 0.22) 0%,
+      rgba(212, 110, 34, 0.08) 56%,
+      rgba(12, 5, 2, 0) 86%
+    );
+  mix-blend-mode: screen;
+  opacity: 0.88;
+  will-change: opacity;
+}
+
+.cabin-interior-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  display: block;
+}
+
+/* Layer 2: Subtle Edge Frost, Delicate Condensation & Moonlight Reflection */
+.peek-plane--glass {
+  z-index: 4;
+}
+
+.cottage-glass-condensation {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(182, 212, 240, 0.16) 86%, rgba(14, 28, 46, 0.52) 100%),
+    radial-gradient(circle at 4% 6%, rgba(214, 234, 252, 0.24) 0%, transparent 22%),
+    radial-gradient(circle at 96% 6%, rgba(214, 234, 252, 0.22) 0%, transparent 22%),
+    radial-gradient(circle at 4% 92%, rgba(214, 234, 252, 0.28) 0%, transparent 26%),
+    radial-gradient(circle at 96% 92%, rgba(214, 234, 252, 0.26) 0%, transparent 26%);
+}
+
+.cottage-glass-moonlight {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    128deg,
+    rgba(188, 218, 248, 0.075) 0%,
+    rgba(210, 232, 255, 0.025) 24%,
+    transparent 40%,
+    transparent 68%,
+    rgba(176, 208, 242, 0.045) 82%,
+    transparent 96%
+  );
+}
+
+/* Layer 3: Exterior-Only Snowfall */
+.peek-plane--exterior-snow {
+  z-index: 5;
+}
+
+.cabin-exterior-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Layer 4: Foreground Exterior Rustic Cottage Window Frame & Accumulated Sill Snow */
+.peek-plane--frame {
+  z-index: 6;
+}
+
+.cabin-window-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+}
+
+.cabin-natural-sill {
+  position: absolute;
+  inset: 0;
+}
+
+.cottage-eave-bough {
+  position: absolute;
+  top: 0;
+  width: clamp(190px, 24vw, 390px);
+  height: auto;
+  filter: brightness(0.78) drop-shadow(0 18px 32px rgba(3, 8, 15, 0.82));
+}
+
+.cottage-eave-bough--left {
+  left: 0;
+}
+
+.cottage-eave-bough--right {
+  right: 0;
+}
+
+.cottage-sill-snowdrift {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -5%;
+  height: clamp(110px, 16vh, 195px);
+}
+
+.cottage-sill-snow-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  filter: brightness(0.84) contrast(1.04) drop-shadow(0 -8px 22px rgba(4, 10, 18, 0.65));
+}
+
+.cottage-sill-warm-rim {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 68%;
+  height: 76%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 196, 104, 0.3) 0%,
+    rgba(231, 158, 68, 0.09) 46%,
+    rgba(7, 19, 34, 0) 72%
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Discreet Return Control (low contrast at rest so it never competes with the illustration) */
+.cabin-peek-hud {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(16px, 2.6vh, 28px);
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+.cabin-return-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 17px;
+  border-radius: 999px;
+  border: 1px solid rgba(231, 189, 115, 0.36);
+  background: rgba(6, 15, 27, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgba(245, 239, 227, 0.86);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  opacity: 0.82;
+  box-shadow: 0 8px 24px rgba(3, 8, 15, 0.65);
+  transition:
+    opacity 220ms var(--ease-gentle),
+    background-color 220ms var(--ease-gentle),
+    border-color 220ms var(--ease-gentle),
+    transform 220ms var(--ease-cinematic);
+}
+
+.cabin-return-btn:hover,
+.cabin-return-btn:focus-visible {
+  opacity: 1;
+  color: var(--c-ivory);
+  background: rgba(11, 25, 42, 0.9);
+  border-color: rgba(231, 189, 115, 0.78);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.return-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--c-gold);
+}
+
+@media (max-width: 768px) {
+  .cabin-interior-img {
+    object-position: 54% 54%;
   }
 
-  .ground-card--1 { left: 2.5%; bottom: 1.8%; }
-  .ground-card--2 { left: 31%; bottom: 11.2%; }
-  .ground-card--3 { left: 61%; bottom: 11.5%; }
-  .ground-card--4 { left: 86%; bottom: 13.8%; }
-  .ground-card--5 { left: 86%; bottom: 26%; }
-
-  .tree-ornament-card {
-    width: 36px;
-    height: 44px;
-    padding: 3px 3px 5px;
+  /* On portrait screens, use the responsive natural exterior timber jambs, pine eaves & snowy sill
+     so the 16:9 desktop window-frame PNG is never horizontally cropped off-screen */
+  .cabin-window-frame-img {
+    display: none !important;
   }
 
-  .studio-card {
-    padding: 26px 16px 20px;
+  .cabin-natural-sill.hidden {
+    display: block !important;
   }
 
-  .studio-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .cabin-natural-sill::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 0 26px 34px rgba(10, 7, 6, 0.88),
+      inset 18px 0 28px rgba(14, 10, 8, 0.82),
+      inset -18px 0 28px rgba(14, 10, 8, 0.82);
   }
 
-  .studio-preview-img {
-    width: 118px;
-    height: 118px;
+  .cottage-eave-bough {
+    width: 42vw;
+  }
+
+  .cottage-sill-snowdrift {
+    height: clamp(96px, 14vh, 145px);
+  }
+
+  .cabin-return-btn {
+    padding: 8px 15px;
+    font-size: 0.73rem;
   }
 }

@@ -297,8 +297,19 @@
       const x = pos.u * W - cw / 2;
       const y = pos.v * Hc - (ch - pad);
       actorEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-      const gv = SEATED_POSES.has(pose) ? groundV : pos.v;
-      actorEl.style.zIndex = String(100 + Math.round(gv * 1000) + 1);
+      const seated = SEATED_POSES.has(pose);
+      const gv = seated ? groundV : pos.v;
+      let z = 100 + Math.round(gv * 1000) + 2;
+      if (seated && seatEl) {
+        const seatZ = parseInt(seatEl.style.zIndex, 10) || 120;
+        z = Math.max(z, seatZ + 4);
+      }
+      const foregroundMoment =
+        state === STATES.PICK_UP_GIFT ||
+        state === STATES.CARRY_GIFT ||
+        state === STATES.PRESENT_GIFT ||
+        (state === STATES.WAVE && !seated);
+      actorEl.style.zIndex = String(foregroundMoment ? Math.max(z, 1180) : z);
     }
 
     /* ----------------------------- render ---------------------------- */
@@ -324,8 +335,8 @@
       const rx = H * (seated ? 0.26 : 0.24) * (pose === 'bend' ? 1.2 : 1);
       const ry = H * 0.055;
       const g = ctx.createRadialGradient(baseX, gy, 0, baseX, gy, rx);
-      g.addColorStop(0, 'rgba(6, 16, 30, 0.5)');
-      g.addColorStop(0.6, 'rgba(10, 26, 44, 0.22)');
+      g.addColorStop(0, 'rgba(6, 16, 30, 0.58)');
+      g.addColorStop(0.55, 'rgba(10, 26, 44, 0.26)');
       g.addColorStop(1, 'rgba(10, 26, 44, 0)');
       ctx.save();
       ctx.translate(baseX, gy);
