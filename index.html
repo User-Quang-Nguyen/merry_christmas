@@ -100,7 +100,7 @@
   <!-- Main Multi-Layer Parallax Cinema Frame -->
   <main id="miracle-viewport" class="miracle-viewport">
     <div id="camera-rig" class="camera-rig">
-      <!-- Depth Layer 1: Starry Midnight Sky & Open Snowy Clearing Backdrop -->
+      <!-- Depth Layer 1: Starry Midnight Sky, Aurora Borealis & Open Snowy Clearing Backdrop -->
       <div class="parallax-layer layer-backdrop" data-depth="0.014" aria-hidden="true">
         <img
           src="assets/scene/bg-open-clearing.png"
@@ -109,35 +109,166 @@
           decoding="async"
           fetchpriority="high"
         />
+        <canvas id="aurora-canvas" class="aurora-canvas" aria-hidden="true"></canvas>
         <div class="clearing-ambient-glow"></div>
       </div>
 
-      <!-- Depth Layer 1.5: Full Moon, Soft Moonlight Glow, Slowly Drifting Clouds & Flying Sleigh -->
-      <div class="parallax-layer layer-sky" data-depth="0.019" aria-hidden="true">
+      <!-- Depth Layer 1.5: Interactive Full Moon, Wishing Stars, Clouds & Flying Sleigh -->
+      <div class="parallax-layer layer-sky" data-depth="0.019">
         <div id="sky-moon" class="sky-moon">
-          <div class="moon-aura"></div>
-          <img src="assets/sky/moon.png" alt="" class="moon-img" decoding="async" />
+          <button
+            id="moon-trigger"
+            type="button"
+            class="moon-trigger"
+            aria-label="Mặt trăng đêm đông — chạm để gọi cỗ xe tuần lộc bay ngang bầu trời"
+            title="Chạm vào ánh trăng để gọi cỗ xe tuần lộc..."
+          >
+            <span class="moon-aura" aria-hidden="true"></span>
+            <img src="assets/sky/moon.png" alt="Mặt trăng tròn sáng giữa bầu trời đêm tuyết" class="moon-img" decoding="async" />
+          </button>
         </div>
 
-        <div class="sky-clouds">
+        <div class="sky-clouds" aria-hidden="true">
           <img src="assets/sky/cloud-1.png" alt="" class="sky-cloud sky-cloud--1" decoding="async" />
           <img src="assets/sky/cloud-2.png" alt="" class="sky-cloud sky-cloud--2" decoding="async" />
           <img src="assets/sky/cloud-3.png" alt="" class="sky-cloud sky-cloud--3" decoding="async" />
         </div>
 
-        <canvas id="sky-canvas" class="sky-canvas"></canvas>
+        <canvas id="sky-canvas" class="sky-canvas" aria-hidden="true"></canvas>
+
+        <!-- Lasting Twinkling Wishing Stars created from the North Pole Postbox -->
+        <div id="wishing-stars-layer" class="wishing-stars-layer" role="group" aria-label="Những ngôi sao điều ước trên bầu trời đêm"></div>
       </div>
 
       <!-- Depth Layer 2: Distant & Mid-Forest Snowfall Canvas (behind the Hero Tree) -->
       <canvas id="snow-canvas" class="parallax-layer layer-snow-back" data-depth="0.026" aria-hidden="true"></canvas>
 
-      <!-- Depth Layer 2.5: Cozy Illuminated Wooden Cabin (right-side background, activates when CABIN_ART is present) -->
-      <div id="cabin-layer" class="parallax-layer layer-cabin hidden" data-depth="0.028" aria-hidden="true">
+      <!-- Depth Layer 2.5: Soft Curved Snow Footpath + Lantern Posts + Cozy Illuminated Wooden Cabin -->
+      <div id="cabin-layer" class="parallax-layer layer-cabin hidden" data-depth="0.028">
         <div id="cabin-wrap" class="cabin-wrap">
-          <div class="cabin-snow-glow"></div>
-          <canvas id="smoke-canvas" class="smoke-canvas"></canvas>
-          <img id="cabin-img" src="" alt="" class="cabin-img" decoding="async" />
-          <div class="cabin-window-glow"></div>
+          <div class="cabin-pathway" aria-hidden="true">
+            <svg class="cabin-pathway-svg" viewBox="0 0 440 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <filter id="cabinSnowPathBlur" x="-12%" y="-18%" width="124%" height="136%">
+                  <feGaussianBlur stdDeviation="4.5" />
+                </filter>
+                <filter id="cabinFootprintBlur" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="0.95" />
+                </filter>
+                <linearGradient id="cabinSnowPathFade" x1="0%" y1="50%" x2="100%" y2="25%">
+                  <stop offset="0%" stop-color="#36547c" stop-opacity="0" />
+                  <stop offset="18%" stop-color="#36547c" stop-opacity="0.18" />
+                  <stop offset="68%" stop-color="#36547c" stop-opacity="0.24" />
+                  <stop offset="100%" stop-color="#36547c" stop-opacity="0.16" />
+                </linearGradient>
+                <linearGradient id="cabinSnowRimFade" x1="0%" y1="50%" x2="100%" y2="25%">
+                  <stop offset="0%" stop-color="#e8f2ff" stop-opacity="0" />
+                  <stop offset="22%" stop-color="#e8f2ff" stop-opacity="0.14" />
+                  <stop offset="75%" stop-color="#e8f2ff" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#e8f2ff" stop-opacity="0.06" />
+                </linearGradient>
+              </defs>
+
+              <!-- Soft curved snow depression leading right to the cabin front steps -->
+              <path
+                d="M 24 134 C 138 132, 260 118, 342 74 Q 378 54, 400 26"
+                stroke="url(#cabinSnowPathFade)"
+                stroke-width="22"
+                stroke-linecap="round"
+                filter="url(#cabinSnowPathBlur)"
+              />
+              <path
+                d="M 32 126 C 142 124, 258 110, 336 68 Q 372 48, 394 23"
+                stroke="url(#cabinSnowRimFade)"
+                stroke-width="7"
+                stroke-linecap="round"
+                filter="url(#cabinSnowPathBlur)"
+              />
+
+              <!-- Faint alternating boot footprints tapering along the snow curve -->
+              <g filter="url(#footprintBlur)" fill="#2e4a70">
+                <ellipse cx="48" cy="131" rx="4.3" ry="2.2" transform="rotate(-3 48 131)" opacity="0.20" />
+                <ellipse cx="76" cy="136" rx="4.1" ry="2.1" transform="rotate(-4 76 136)" opacity="0.24" />
+                <ellipse cx="105" cy="129" rx="3.9" ry="2.0" transform="rotate(-6 105 129)" opacity="0.27" />
+                <ellipse cx="136" cy="133" rx="3.7" ry="1.9" transform="rotate(-8 136 133)" opacity="0.30" />
+                <ellipse cx="166" cy="123" rx="3.5" ry="1.8" transform="rotate(-11 166 123)" opacity="0.32" />
+                <ellipse cx="197" cy="124" rx="3.4" ry="1.7" transform="rotate(-13 197 124)" opacity="0.34" />
+                <ellipse cx="227" cy="113" rx="3.2" ry="1.6" transform="rotate(-16 227 113)" opacity="0.34" />
+                <ellipse cx="256" cy="112" rx="3.1" ry="1.6" transform="rotate(-19 256 112)" opacity="0.33" />
+                <ellipse cx="284" cy="98" rx="2.9" ry="1.5" transform="rotate(-22 284 98)" opacity="0.32" />
+                <ellipse cx="312" cy="94" rx="2.8" ry="1.4" transform="rotate(-25 312 94)" opacity="0.31" />
+                <ellipse cx="337" cy="77" rx="2.7" ry="1.4" transform="rotate(-28 337 77)" opacity="0.30" />
+                <ellipse cx="359" cy="69" rx="2.5" ry="1.3" transform="rotate(-32 359 69)" opacity="0.29" />
+                <ellipse cx="378" cy="50" rx="2.4" ry="1.2" transform="rotate(-38 378 50)" opacity="0.28" />
+                <ellipse cx="394" cy="34" rx="2.3" ry="1.2" transform="rotate(-44 394 34)" opacity="0.26" />
+              </g>
+            </svg>
+
+            <!-- Foreground snow-capped rustic wooden lantern post -->
+            <div class="pathway-post pathway-post--near">
+              <span class="pathway-post-snowlight"></span>
+              <svg class="pathway-post-svg" viewBox="0 0 64 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="cabinPostWoodNear" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#6b4a33" />
+                    <stop offset="55%" stop-color="#533725" />
+                    <stop offset="100%" stop-color="#362216" />
+                  </linearGradient>
+                </defs>
+                <!-- Soft cool shadow + snow mound at post base -->
+                <ellipse cx="24" cy="97" rx="14" ry="4.2" fill="rgba(14, 30, 52, 0.36)" />
+                <path d="M 13 96 Q 24 91 35 96 Q 24 100 13 96 Z" fill="#dce7f4" opacity="0.88" />
+                <!-- Rustic timber post -->
+                <rect x="20" y="23" width="8.5" height="73" rx="2" fill="url(#cabinPostWoodNear)" />
+                <path d="M 22.5 29 L 22.5 89" stroke="rgba(255,220,185,0.14)" stroke-width="1" />
+                <!-- Wrought-iron shepherd's hook -->
+                <path d="M 25 27 Q 41 12 46 25 Q 47.5 29.5 44 31.5" stroke="#2b272c" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                <!-- Rounded snow cap on top of post -->
+                <path d="M 18 23.5 C 18.5 18.5, 29.8 18.5, 30.2 23.5 C 28 25.5, 20.2 25.5, 18 23.5 Z" fill="#eef4fb" />
+              </svg>
+              <div class="pathway-post-lantern-wrap">
+                <span class="pathway-lantern-glow"></span>
+                <img src="assets/scene/prop-lantern.png" alt="" class="pathway-post-lantern" decoding="async" />
+              </div>
+            </div>
+
+            <!-- Midground smaller snow-capped wooden lantern post near cabin approach -->
+            <div class="pathway-post pathway-post--far">
+              <span class="pathway-post-snowlight"></span>
+              <svg class="pathway-post-svg" viewBox="0 0 64 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="cabinPostWoodFar" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#6b4a33" />
+                    <stop offset="55%" stop-color="#533725" />
+                    <stop offset="100%" stop-color="#362216" />
+                  </linearGradient>
+                </defs>
+                <ellipse cx="24" cy="97" rx="14" ry="4.2" fill="rgba(14, 30, 52, 0.36)" />
+                <path d="M 13 96 Q 24 91 35 96 Q 24 100 13 96 Z" fill="#dce7f4" opacity="0.88" />
+                <rect x="20" y="23" width="8.5" height="73" rx="2" fill="url(#cabinPostWoodFar)" />
+                <path d="M 22.5 29 L 22.5 89" stroke="rgba(255,220,185,0.14)" stroke-width="1" />
+                <path d="M 25 27 Q 41 12 46 25 Q 47.5 29.5 44 31.5" stroke="#2b272c" stroke-width="2.6" stroke-linecap="round" fill="none" />
+                <path d="M 18 23.5 C 18.5 18.5, 29.8 18.5, 30.2 23.5 C 28 25.5, 20.2 25.5, 18 23.5 Z" fill="#eef4fb" />
+              </svg>
+              <div class="pathway-post-lantern-wrap">
+                <span class="pathway-lantern-glow"></span>
+                <img src="assets/scene/prop-lantern.png" alt="" class="pathway-post-lantern" decoding="async" />
+              </div>
+            </div>
+          </div>
+
+          <div class="cabin-snow-glow" aria-hidden="true"></div>
+          <canvas id="smoke-canvas" class="smoke-canvas" aria-hidden="true"></canvas>
+          <button
+            id="cabin-trigger"
+            type="button"
+            class="cabin-trigger"
+            aria-label="Căn nhà gỗ ấm áp của Ông già Noel — chạm để ghé nhìn qua khung cửa sổ sáng đèn"
+            title="Ánh lửa ấm áp sau khung cửa sổ như đang mời bạn ghé lại gần..."
+          >
+            <img id="cabin-img" src="" alt="Ngôi nhà gỗ nhỏ sáng đèn trong đêm tuyết" class="cabin-img" decoding="async" />
+          </button>
+          <div class="cabin-window-glow" aria-hidden="true"></div>
         </div>
       </div>
 
@@ -168,12 +299,39 @@
           <div class="snowdrift-warm-spill"></div>
         </div>
 
-        <!-- Unified Coordinate Anchor locking Tree, Lantern & 6 Parcels to the Snowbank -->
+        <!-- Unified Coordinate Anchor locking Midground Props, Tree, Lantern & 6 Parcels to the Snowbank -->
         <div class="clearing-anchor">
-          <!-- Hero Painted Norway Spruce Christmas Tree + Real-Time Fairy Light Bloom Canvas -->
-          <div id="hero-tree-wrap" class="hero-tree-wrap" aria-hidden="true">
-            <div class="tree-back-aura"></div>
-            <div class="tree-snow-shadow"></div>
+          <!-- Left-Clearing Storytelling Midground Props: Fairy-Tale Snowman & North Pole Wishing Postbox -->
+          <div class="midground-props">
+            <button
+              id="snowman-trigger"
+              type="button"
+              class="midground-prop snowman-prop"
+              aria-label="Người tuyết đội mũ len đỏ — chạm để ném cầu tuyết phép màu"
+              title="Chạm nhẹ vào bạn người tuyết..."
+            >
+              <span class="prop-snow-shadow" aria-hidden="true"></span>
+              <img src="assets/scene/prop-snowman.png" alt="Người tuyết đội mũ len đỏ quàng khăn sọc vàng" class="prop-art-img" decoding="async" />
+              <canvas id="snowman-rig-canvas" class="snowman-rig-canvas" aria-hidden="true"></canvas>
+            </button>
+
+            <button
+              id="postbox-trigger"
+              type="button"
+              class="midground-prop postbox-prop"
+              aria-label="Hộp thư điều ước Bắc Cực — chạm để gửi điều ước lên bầu trời sao"
+              title="Gửi một điều ước Giáng Sinh lên bầu trời sao..."
+            >
+              <span class="prop-snow-shadow" aria-hidden="true"></span>
+              <span class="postbox-warm-glow" aria-hidden="true"></span>
+              <img src="assets/scene/prop-postbox.png" alt="Hộp thư điều ước Bắc Cực phủ tuyết" class="prop-art-img" decoding="async" />
+            </button>
+          </div>
+
+          <!-- Hero Painted Norway Spruce Christmas Tree + Real-Time Fairy Light Bloom Canvas + Star Trigger -->
+          <div id="hero-tree-wrap" class="hero-tree-wrap">
+            <div class="tree-back-aura" aria-hidden="true"></div>
+            <div class="tree-snow-shadow" aria-hidden="true"></div>
             <img
               id="hero-tree-img"
               src="assets/scene/hero-christmas-tree.png"
@@ -182,7 +340,134 @@
               decoding="async"
               fetchpriority="high"
             />
-            <canvas id="tree-lights-canvas" class="tree-lights-canvas"></canvas>
+            <canvas id="tree-lights-canvas" class="tree-lights-canvas" aria-hidden="true"></canvas>
+            <button
+              id="tree-star-trigger"
+              type="button"
+              class="tree-star-trigger"
+              aria-label="Ngôi sao trên đỉnh cây thông — chạm để đánh thức làn sóng ánh sáng Giáng Sinh"
+              title="Chạm vào ngôi sao để thắp sáng phép màu..."
+            ></button>
+            <!-- 6 Heirloom Hanging Greeting Cards attached directly to mid/lower-mid spruce branches (paired with gifts 1..6) -->
+            <div id="tree-hanging-cards" class="tree-hanging-cards" role="group" aria-label="Sáu tấm thiệp Giáng Sinh treo trên tán thông">
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--1"
+                data-for-box="1"
+                data-theme="wax-crimson"
+                aria-label="Mở tấm thiệp Giáng Sinh sáp đỏ treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <circle cx="22" cy="17.2" r="4.2" class="hc-seal" />
+                    <circle cx="22" cy="17.2" r="2.2" class="hc-seal-inner" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--2"
+                data-for-box="2"
+                data-theme="pine-kraft"
+                aria-label="Mở lá thư giấy kraft hương quế treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <circle cx="22" cy="17.2" r="4.2" class="hc-seal" />
+                    <circle cx="22" cy="17.2" r="2.2" class="hc-seal-inner" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--3"
+                data-for-box="3"
+                data-theme="midnight-star"
+                aria-label="Mở bưu thiếp đêm sao dưới ánh trăng treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <path d="M22 12.6L23.2 15.8L26.5 17L23.2 18.2L22 21.4L20.8 18.2L17.5 17L20.8 15.8L22 12.6Z" class="hc-star-seal" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--4"
+                data-for-box="4"
+                data-theme="royal-velvet"
+                aria-label="Mở tấm thiệp nhung đỏ bí mật treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <circle cx="22" cy="17.2" r="4.2" class="hc-seal" />
+                    <circle cx="22" cy="17.2" r="2.2" class="hc-seal-inner" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--5"
+                data-for-box="5"
+                data-theme="wax-crimson"
+                aria-label="Mở tấm thiệp kem cổ điển treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <circle cx="22" cy="17.2" r="4.2" class="hc-seal" />
+                    <circle cx="22" cy="17.2" r="2.2" class="hc-seal-inner" />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="tree-hanging-card hanging-card--6"
+                data-for-box="6"
+                data-theme="midnight-star"
+                aria-label="Mở lá thư ánh sao đêm đông treo trên cành thông"
+              >
+                <span class="hc-clasp" aria-hidden="true"></span>
+                <span class="hc-string" aria-hidden="true"></span>
+                <span class="hc-envelope" aria-hidden="true">
+                  <svg class="hc-svg" viewBox="0 0 44 32" fill="none">
+                    <rect x="1" y="1" width="42" height="30" rx="2.5" class="hc-body" />
+                    <rect x="3.5" y="3.5" width="37" height="25" rx="1.2" class="hc-trim" />
+                    <path d="M2 2.5L22 17.5L42 2.5" class="hc-flap" />
+                    <path d="M22 12.6L23.2 15.8L26.5 17L23.2 18.2L22 21.4L20.8 18.2L17.5 17L20.8 15.8L22 12.6Z" class="hc-star-seal" />
+                  </svg>
+                </span>
+              </button>
+            </div>
           </div>
 
           <!-- Weathered Brass Oil Lantern Prop resting on left snowbank -->
@@ -326,7 +611,16 @@
         <span>Đêm Giáng Sinh An Lành · Gửi Trao Một Phép Màu Nhỏ</span>
       </footer>
     </div>
+
+    <!-- Bottom-Right Chibi Tiny Santa Handbell Choir (appears when BGM is off) -->
+    <div id="elf-choir" class="elf-choir" aria-hidden="true">
+      <canvas id="elf-choir-canvas" class="elf-choir-canvas"></canvas>
+      <div class="elf-choir-hitstrip"></div>
+    </div>
   </main>
+
+  <!-- Full-Viewport Magical Snowman Fireworks & Snowfall Overlay -->
+  <canvas id="snowman-fx-canvas" class="snowman-fx-canvas" aria-hidden="true"></canvas>
 
   <!-- Personalized Christmas Letter & Keepsake Postcard Reveal -->
   <div
@@ -338,7 +632,7 @@
   >
     <div class="modal-backdrop"></div>
 
-    <article class="christmas-letter" aria-label="Lá thư Giáng Sinh và món quà của bạn">
+    <article id="christmas-letter" class="christmas-letter" data-theme="wax-crimson" aria-label="Lá thư Giáng Sinh và món quà của bạn">
       <!-- Inner Double Postal Ruled Frame -->
       <div class="letter-postal-border" aria-hidden="true"></div>
 
@@ -365,7 +659,7 @@
             </svg>
             <img id="gift-image" class="gift-image" src="" alt="Món quà Giáng Sinh dành tặng bạn" />
           </div>
-          <p class="keepsake-kicker">MÓN QUÀ TRONG GÓI NHỎ</p>
+          <p id="keepsake-kicker" class="keepsake-kicker">MÓN QUÀ TRONG GÓI NHỎ</p>
           <h2 id="gift-name" class="gift-name">Món Quà Đêm Đông</h2>
           <p id="gift-description" class="gift-description"></p>
         </div>
@@ -373,9 +667,9 @@
         <!-- Right / Bottom Plate: Handwritten & Literary Vietnamese Christmas Letter -->
         <div class="letter-epistle-column">
           <div class="letter-postmark">
-            <span>24 · XII · ĐÊM GIÁNG SINH</span>
+            <span id="postmark-left">24 · XII · ĐÊM GIÁNG SINH</span>
             <span class="postmark-dot" aria-hidden="true"></span>
-            <span>BƯU THIẾP RỪNG THÔNG</span>
+            <span id="postmark-right">BƯU THIẾP RỪNG THÔNG</span>
           </div>
 
           <p id="letter-salutation" class="letter-salutation">Gửi bạn thương mến,</p>
@@ -383,8 +677,8 @@
           <blockquote id="gift-wish" class="gift-wish"></blockquote>
 
           <div class="letter-signoff">
-            <span class="signoff-line">Thương chúc bạn một mùa Noel bình yên &amp; diệu kỳ,</span>
-            <span class="signoff-mark">Từ khu rừng tuyết đêm</span>
+            <span id="signoff-line" class="signoff-line">Thương chúc bạn một mùa Noel bình yên &amp; diệu kỳ,</span>
+            <span id="signoff-mark" class="signoff-mark">Từ khu rừng tuyết đêm</span>
           </div>
 
           <div class="letter-actions">
@@ -416,14 +710,141 @@
     </article>
   </div>
 
+  <!-- North Pole Wishing Postbox Modal -->
+  <div id="wish-modal" class="wish-modal hidden" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title">
+    <div class="wish-modal-backdrop" aria-hidden="true"></div>
+    <div class="wish-card" role="document">
+      <div class="wish-card-border" aria-hidden="true"></div>
+      <button id="close-wish-modal-btn" class="wish-close-btn" type="button" aria-label="Đóng hộp thư điều ước">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <p class="wish-eyebrow">HỘP THƯ BẮC CỰC · GỬI NGÀN SAO</p>
+      <h2 id="wish-modal-title" class="wish-title">Gửi Một <em>Điều Ước</em> Lên Trời Đêm</h2>
+      <p class="wish-subtitle">
+        Viết xuống một mong ước nhỏ cho mùa Giáng Sinh năm nay — lá thư sẽ hóa thành một ngôi sao lấp lánh trên bầu trời.
+      </p>
+
+      <div class="wish-chips" role="group" aria-label="Gợi ý điều ước nhanh">
+        <button type="button" class="wish-chip" data-wish="Chúc gia đình luôn bình an, khỏe mạnh và bên nhau thật lâu.">Bình an &amp; Sum vầy</button>
+        <button type="button" class="wish-chip" data-wish="Mong năm mới dịu dàng hơn, đủ ấm áp để mọi dự định đều nở hoa.">Năm mới dịu dàng</button>
+        <button type="button" class="wish-chip" data-wish="Giữ lại nụ cười bình yên trên môi và trái tim ấm áp giữa mùa đông.">Nụ cười an yên</button>
+      </div>
+
+      <form id="wish-form" class="wish-form">
+        <label class="wish-field">
+          <span class="wish-label">Điều ước của bạn</span>
+          <textarea
+            id="wish-text-input"
+            class="wish-textarea"
+            rows="3"
+            maxlength="110"
+            placeholder="Ví dụ: Mong cả nhà một mùa đông thật ấm áp và nhiều tiếng cười..."
+            required
+          ></textarea>
+        </label>
+        <label class="wish-field">
+          <span class="wish-label">Ký tên (không bắt buộc)</span>
+          <input
+            id="wish-author-input"
+            type="text"
+            class="wish-input"
+            maxlength="36"
+            placeholder="Tên hoặc biệt danh của bạn"
+          />
+        </label>
+        <div class="wish-actions">
+          <button id="cancel-wish-btn" type="button" class="wish-btn wish-btn--ghost">Để sau nhé</button>
+          <button type="submit" class="wish-btn wish-btn--gold">
+            <span>Gửi thành ngôi sao</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Discreet toast when a wishing star lands in the sky -->
+  <div id="wish-toast" class="wish-toast hidden" role="status" aria-live="polite">
+    Điều ước của bạn đã hóa thành một ngôi sao trên bầu trời đêm
+  </div>
+
+  <!-- Immersive Full-Viewport Cottage Window Experience: "Santa's Home — The Warmth Behind the Window" -->
+  <section
+    id="cabin-peek"
+    class="cabin-peek hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Bên ngoài khung cửa sổ nhà gỗ Ông già Noel"
+  >
+    <!-- Layer 1 (Interior Background Plane): Cohesive Painterly Room Illustration + Localized Hearth Light + Ambient FX -->
+    <div class="peek-plane peek-plane--room" data-peek-depth="0.018">
+      <img id="cabin-interior-img" class="cabin-interior-img hidden" alt="Không gian ấm cúng bên trong nhà Ông già Noel" decoding="async" />
+
+      <!-- Atmospheric heavy-frosted glass warm silhouette shown gracefully until cabin-interior.png is placed in assets/scene/ -->
+      <div id="cabin-frosted-fallback" class="cabin-frosted-fallback" aria-hidden="true">
+        <img src="assets/scene/bg-midnight-forest.png" alt="" class="fallback-night-base" decoding="async" />
+        <div class="fallback-hearth-bloom"></div>
+        <div class="fallback-tree-lights-bloom"></div>
+      </div>
+
+      <!-- Localized dynamic firelight reflected strictly onto hearth & nearby floor planks (never a uniform yellow wash) -->
+      <div id="hearth-localized-light" class="hearth-localized-light" aria-hidden="true"></div>
+
+      <!-- Subtle interior ambient animations: hearth embers/fire frames, cocoa steam, tree/mantel twinkle, snow-globe swirl -->
+      <canvas id="cabin-interior-fx" class="cabin-interior-fx" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- Layer 2 (Window Glass Plane): Subtle Edge Frost, Delicate Condensation & Moonlight Glass Reflection -->
+    <div class="peek-plane peek-plane--glass" data-peek-depth="0.044" aria-hidden="true">
+      <div class="cottage-glass-condensation"></div>
+      <div class="cottage-glass-moonlight"></div>
+    </div>
+
+    <!-- Layer 3 (Exterior Night Air): Snowfall strictly outside the cottage window -->
+    <div class="peek-plane peek-plane--exterior-snow" data-peek-depth="0.058" aria-hidden="true">
+      <canvas id="cabin-exterior-snow" class="cabin-exterior-snow"></canvas>
+    </div>
+
+    <!-- Layer 4 (Foreground Exterior Cottage Frame): Full-bleed rustic window frame & painterly exterior snow sill -->
+    <div class="peek-plane peek-plane--frame" data-peek-depth="0.074" aria-hidden="true">
+      <img id="cabin-window-frame-img" class="cabin-window-frame-img hidden" alt="" decoding="async" />
+
+      <!-- Painterly exterior pine eaves & accumulated windowsill snowdrift (using real painted scene assets, hidden if full cabin-window-frame.png covers it) -->
+      <div id="cabin-natural-sill" class="cabin-natural-sill">
+        <img src="assets/scene/fg-bough-left.png" alt="" class="cottage-eave-bough cottage-eave-bough--left" decoding="async" />
+        <img src="assets/scene/fg-bough-right.png" alt="" class="cottage-eave-bough cottage-eave-bough--right" decoding="async" />
+        <div class="cottage-sill-snowdrift">
+          <img src="assets/scene/fg-snowdrift.png" alt="" class="cottage-sill-snow-img" decoding="async" />
+          <div class="cottage-sill-warm-rim"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discreet Non-Intrusive Return Control -->
+    <div class="cabin-peek-hud">
+      <button id="cabin-return-btn" class="cabin-return-btn" type="button" aria-label="Bước lùi ra khu rừng tuyết">
+        <svg class="return-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
+        </svg>
+        <span>Bước lùi ra rừng tuyết</span>
+      </button>
+    </div>
+  </section>
+
   <!-- Optional GSAP 3 for silky timeline choreography (app.js includes graceful native fallback if offline) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <!-- Asset Manifest, Audio, Data, Character Rig, Sky Ambience & Core Choreography -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" async></script>
+  <!-- Asset Manifest, Audio, Data, Character Rig, Sky Ambience, Cabin Window Peek & Core Choreography -->
   <script src="js/artManifest.js" defer></script>
   <script src="js/musicBox.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/santa.js" defer></script>
   <script src="js/sky.js" defer></script>
+  <script src="js/wishingStars.js" defer></script>
+  <script src="js/cabinPeek.js" defer></script>
+  <script src="js/elfChoir.js" defer></script>
+  <script src="js/snowman.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

@@ -522,6 +522,17 @@
   }
 
   /**
+   * Unlocks the Web Audio graph on a user gesture without starting BGM playback.
+   */
+  function unlockAudio() {
+    const audioCtx = ensureAudioGraph();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+  }
+
+  /**
    * Returns current playback state.
    */
   function isPlaying() {
@@ -566,10 +577,16 @@
 
   /**
    * Plays a whisper-soft single high music-box harmonic ping on parcel hover
-   * (only when AudioContext is already running and music/audio was not muted).
+   * (independent of BGM playback, only when AudioContext is already running).
    */
   function playHoverTine(boxIndex) {
-    if (!ctx || ctx.state !== 'running' || !playing) return;
+    const audioCtx = ensureAudioGraph();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+      return;
+    }
+    if (audioCtx.state !== 'running') return;
     const nowMs = Date.now();
     if (nowMs - lastHoverTineTime < 140) return;
     lastHoverTineTime = nowMs;
@@ -578,36 +595,728 @@
     const idx = Math.abs((Number(boxIndex) || 1) - 1) % hoverScale.length;
     const freq = NOTE_FREQ[hoverScale[idx]] || NOTE_FREQ.E6;
     const pan = -0.25 + (idx / 5) * 0.5;
-    playMusicBoxTone(freq, ctx.currentTime + 0.005, 0.55, 0.055, pan, sfxGain);
+    playMusicBoxTone(freq, audioCtx.currentTime + 0.005, 0.55, 0.055, pan, sfxGain);
   }
 
   /**
    * Plays a gentle two-note celesta pickup sparkle when Santa lifts a parcel.
    */
   function playPickupSparkle() {
-    if (!ctx || ctx.state !== 'running') return;
-    const now = ctx.currentTime + 0.01;
-    const notes = ['E5', 'B5'];
-    for (let i = 0; i < notes.length; i++) {
-      const freq = NOTE_FREQ[notes[i]];
-      if (!freq) continue;
-      playMusicBoxTone(freq, now + i * 0.075, 0.72, 0.095, i === 0 ? -0.15 : 0.15, sfxGain);
-    }
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const notes = ['E5', 'B5'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        playMusicBoxTone(freq, now + i * 0.075, 0.72, 0.095, i === 0 ? -0.15 : 0.15, sfxGain);
+      }
+    });
   }
 
   /**
    * Plays a warm, tranquil ascending chord when all gifts have been delivered.
    */
   function playFinaleSparkle() {
-    if (!ctx || ctx.state !== 'running') return;
-    const now = ctx.currentTime + 0.02;
-    const notes = ['G4', 'C5', 'E5', 'G5', 'B5', 'D6', 'G6'];
-    for (let i = 0; i < notes.length; i++) {
-      const freq = NOTE_FREQ[notes[i]];
-      if (!freq) continue;
-      const pan = -0.35 + (i / (notes.length - 1)) * 0.7;
-      playMusicBoxTone(freq, now + i * 0.095, 1.85, 0.14, pan, sfxGain);
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.02;
+      const notes = ['G4', 'C5', 'E5', 'G5', 'B5', 'D6', 'G6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        const pan = -0.35 + (i / (notes.length - 1)) * 0.7;
+        playMusicBoxTone(freq, now + i * 0.095, 1.85, 0.14, pan, sfxGain);
+      }
+    });
+  }
+
+  /**
+   * Plays a playful short bell trill when tapping a surprise decoy card on the snow.
+   */
+  function playSurpriseBoop() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const notes = ['D6', 'B5', 'E6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        playMusicBoxTone(freq, now + i * 0.055, 0.38, 0.085, (i - 1) * 0.2, sfxGain);
+      }
+    });
+  }
+
+  /**
+   * Plays a warm two-tone chime when hanging a custom Chibi card onto the tree.
+   */
+  function playHangOrnament() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const notes = ['G5', 'C6', 'E6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        playMusicBoxTone(freq, now + i * 0.065, 0.75, 0.1, (i - 1) * 0.18, sfxGain);
+      }
+    });
+  }
+
+  function withSfxReady(fn) {
+    const audioCtx = ensureAudioGraph();
+    if (!audioCtx || typeof fn !== 'function') return;
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().then(function () { fn(audioCtx); }).catch(function () {});
+    } else {
+      fn(audioCtx);
     }
+  }
+
+  /**
+   * Plays a shimmering descending-then-ascending celesta wave when clicking the Bethlehem Star.
+   */
+  function playStarWaveChime() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const notes = ['G6', 'E6', 'C6', 'B5', 'G5', 'E5', 'G5', 'C6', 'E6', 'G6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        const pan = ((i / (notes.length - 1)) - 0.5) * 0.55;
+        playMusicBoxTone(freq, now + i * 0.068, i === notes.length - 1 ? 1.5 : 0.9, i % 3 === 0 ? 0.16 : 0.12, pan, sfxGain);
+      }
+    });
+  }
+
+  /**
+   * Plays bright metallic filtered sleigh bell jingles + crisp high sparkles when clicking the moon.
+   */
+  function playSleighBells() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const jingleOffsets = [0.0, 0.11, 0.22, 0.38, 0.50, 0.66];
+      for (let i = 0; i < jingleOffsets.length; i++) {
+        const t = now + jingleOffsets[i];
+        const dur = 0.095;
+        const len = Math.max(64, Math.floor(audioCtx.sampleRate * dur));
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let s = 0; s < len; s++) {
+          const env = Math.pow(1 - s / len, 2.2);
+          ch[s] = (Math.random() * 2 - 1) * env;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 3400 + (i % 3) * 650;
+        bp.Q.value = 5.5;
+
+        const g = audioCtx.createGain();
+        g.gain.value = 0.14;
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(sfxGain);
+        src.start(t);
+
+        const bellFreq = NOTE_FREQ[i % 2 === 0 ? 'E6' : 'G6'];
+        playMusicBoxTone(bellFreq, t, 0.42, 0.09, -0.35 + i * 0.14, sfxGain);
+      }
+    });
+  }
+
+  /**
+   * Plays a rising celestial arpeggio when launching a wish from the North Pole Postbox.
+   */
+  function playWishLaunchChime() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'E6', 'G6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        const pan = -0.3 + (i / (notes.length - 1)) * 0.6;
+        playMusicBoxTone(freq, now + i * 0.072, i === notes.length - 1 ? 1.65 : 0.95, i === notes.length - 1 ? 0.2 : 0.14, pan, sfxGain);
+      }
+    });
+  }
+
+  /**
+   * Plays a cheerful playful three-note celesta hop when tapping the Snowman.
+   */
+  function playSnowmanChime() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const notes = ['G5', 'B5', 'D6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        playMusicBoxTone(freq, now + i * 0.07, 0.65, 0.12, -0.25 + i * 0.12, sfxGain);
+      }
+    });
+  }
+
+  /**
+   * Gentle Web Audio synthesized fireplace ambience (soft warm hearth air + delicate wood crackles).
+   * Fades in quietly while peeking through Santa's cabin window and fades out when stepping back.
+   */
+  let hearthRunning = false;
+  let hearthMasterGain = null;
+  let hearthNoiseSource = null;
+  let hearthCrackleTimer = null;
+
+  function scheduleNextCrackle() {
+    if (!hearthRunning || !ctx || !hearthMasterGain) return;
+    const delayMs = 180 + Math.random() * 680;
+    hearthCrackleTimer = global.setTimeout(function () {
+      if (!hearthRunning || !ctx || !hearthMasterGain || ctx.state !== 'running') {
+        scheduleNextCrackle();
+        return;
+      }
+      // Subtle 1-3 micro-pop wood ember cluster
+      const pops = Math.random() < 0.28 ? 2 : 1;
+      for (let p = 0; p < pops; p++) {
+        const offset = p * (0.018 + Math.random() * 0.035);
+        const dur = 0.008 + Math.random() * 0.016;
+        const len = Math.max(32, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.pow(1 - i / len, 2.4);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 950 + Math.random() * 1650;
+        bp.Q.value = 1.4 + Math.random() * 1.8;
+
+        const g = ctx.createGain();
+        g.gain.value = 0.05 + Math.random() * 0.075;
+
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(hearthMasterGain);
+        src.start(ctx.currentTime + 0.005 + offset);
+      }
+      scheduleNextCrackle();
+    }, delayMs);
+  }
+
+  function startHearthAmbience() {
+    const audioCtx = ensureAudioGraph();
+    if (!audioCtx || hearthRunning) return;
+    hearthRunning = true;
+
+    const begin = function () {
+      if (!hearthRunning) return;
+      const now = audioCtx.currentTime;
+      hearthMasterGain = audioCtx.createGain();
+      hearthMasterGain.gain.setValueAtTime(0.0001, now);
+      hearthMasterGain.gain.linearRampToValueAtTime(0.28, now + 1.1);
+      hearthMasterGain.connect(masterCompressor || audioCtx.destination);
+
+      // Soft warm low-passed hearth draft
+      const seconds = 2.5;
+      const len = Math.floor(audioCtx.sampleRate * seconds);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.03 * white) / 1.03;
+        ch[i] = lastOut * 2.2;
+      }
+
+      hearthNoiseSource = audioCtx.createBufferSource();
+      hearthNoiseSource.buffer = buf;
+      hearthNoiseSource.loop = true;
+
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 185;
+
+      const rumbleGain = audioCtx.createGain();
+      rumbleGain.gain.value = 0.14;
+
+      hearthNoiseSource.connect(lp);
+      lp.connect(rumbleGain);
+      rumbleGain.connect(hearthMasterGain);
+      hearthNoiseSource.start(now);
+
+      scheduleNextCrackle();
+    };
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().then(begin).catch(function () {});
+    } else {
+      begin();
+    }
+  }
+
+  function stopHearthAmbience() {
+    if (!hearthRunning) return;
+    hearthRunning = false;
+    if (hearthCrackleTimer) {
+      global.clearTimeout(hearthCrackleTimer);
+      hearthCrackleTimer = null;
+    }
+    const g = hearthMasterGain;
+    const src = hearthNoiseSource;
+    hearthMasterGain = null;
+    hearthNoiseSource = null;
+
+    if (ctx && g) {
+      const now = ctx.currentTime;
+      try {
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+        g.gain.linearRampToValueAtTime(0.0001, now + 0.65);
+      } catch (_) {}
+      global.setTimeout(function () {
+        try {
+          if (src) src.stop();
+          if (src) src.disconnect();
+          g.disconnect();
+        } catch (_) {}
+      }, 720);
+    }
+  }
+
+  /**
+   * Plays a warm Christmas handbell + music-box chime for a choir elf hover.
+   * Discards delayed notes if AudioContext cannot resume within 120ms.
+   */
+  function playChoirBell(noteName, index, total) {
+    const audioCtx = ensureAudioGraph();
+    if (!audioCtx) return;
+    const freq = NOTE_FREQ[noteName];
+    if (!freq) return;
+
+    const idx = Number(index) || 0;
+    const count = Math.max(1, (Number(total) || 11) - 1);
+    const pan = -0.45 + (idx / count) * 0.9;
+
+    const trigger = function () {
+      if (audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime + 0.005;
+
+      // Layer 1: warm music-box chime body
+      playMusicBoxTone(freq, now, 0.95, 0.19, pan, sfxGain);
+
+      // Layer 2: brass handbell shimmer + subtle clapper transient
+      let outNode = sfxGain;
+      let panner = null;
+      if (typeof audioCtx.createStereoPanner === 'function') {
+        panner = audioCtx.createStereoPanner();
+        panner.pan.value = Math.max(-0.6, Math.min(0.6, pan));
+        panner.connect(sfxGain);
+        outNode = panner;
+      }
+
+      const g2 = audioCtx.createGain();
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(0.065, now + 0.004);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      g2.connect(outNode);
+
+      const osc2 = audioCtx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2.0, now);
+      osc2.connect(g2);
+
+      const g3 = audioCtx.createGain();
+      g3.gain.setValueAtTime(0.0001, now);
+      g3.gain.linearRampToValueAtTime(0.028, now + 0.003);
+      g3.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      g3.connect(outNode);
+
+      const osc3 = audioCtx.createOscillator();
+      osc3.type = 'sine';
+      osc3.frequency.setValueAtTime(freq * 3.01, now);
+      osc3.connect(g3);
+
+      // Clapper transient (16ms bandpass-filtered white noise burst)
+      const noiseDur = 0.016;
+      const noiseLen = Math.max(32, Math.floor(audioCtx.sampleRate * noiseDur));
+      const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+      const ch = noiseBuf.getChannelData(0);
+      for (let s = 0; s < noiseLen; s++) {
+        ch[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / noiseLen, 2.0);
+      }
+      const noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 3800 + idx * 140;
+      bp.Q.value = 4.5;
+
+      const ng = audioCtx.createGain();
+      ng.gain.value = 0.028;
+
+      noiseSrc.connect(bp);
+      bp.connect(ng);
+      ng.connect(outNode);
+
+      osc2.start(now);
+      osc3.start(now);
+      noiseSrc.start(now);
+      osc2.stop(now + 0.45);
+      osc3.stop(now + 0.21);
+
+      osc2.onended = function () {
+        try {
+          osc2.disconnect();
+          osc3.disconnect();
+          g2.disconnect();
+          g3.disconnect();
+          noiseSrc.disconnect();
+          bp.disconnect();
+          ng.disconnect();
+          if (panner) panner.disconnect();
+        } catch (_) {}
+      };
+    };
+
+    if (audioCtx.state === 'running') {
+      trigger();
+      return;
+    }
+
+    if (audioCtx.state === 'suspended') {
+      let expired = false;
+      const tid = global.setTimeout(function () {
+        expired = true;
+      }, 120);
+      audioCtx.resume().then(function () {
+        global.clearTimeout(tid);
+        if (!expired) trigger();
+      }).catch(function () {
+        global.clearTimeout(tid);
+      });
+    }
+  }
+
+  /**
+   * Plays a celebratory C-major closing cadence chord + sleigh-bell sparkles
+   * when all 11 choir Santas are swept left-to-right.
+   */
+  function playChoirFinaleChord() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.015;
+      const notes = ['C4', 'G4', 'C5', 'E5', 'G5', 'B5', 'C6', 'E6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        const pan = -0.45 + (i / (notes.length - 1)) * 0.9;
+        const isTop = i >= notes.length - 2;
+        playMusicBoxTone(freq, now + i * 0.055, isTop ? 1.7 : 1.15, isTop ? 0.16 : 0.125, pan, sfxGain);
+      }
+
+      // Three soft metallic sleigh-bell sparkles
+      const sparkleNotes = ['E6', 'G6', 'C6'];
+      for (let i = 0; i < sparkleNotes.length; i++) {
+        const t = now + 0.18 + i * 0.11;
+        const bellFreq = NOTE_FREQ[sparkleNotes[i]];
+        if (bellFreq) {
+          playMusicBoxTone(bellFreq, t, 0.55, 0.075, -0.3 + i * 0.3, sfxGain);
+        }
+        const dur = 0.075;
+        const len = Math.max(48, Math.floor(audioCtx.sampleRate * dur));
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let s = 0; s < len; s++) {
+          ch[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / len, 2.4);
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 3900 + i * 520;
+        bp.Q.value = 5.2;
+
+        const g = audioCtx.createGain();
+        g.gain.value = 0.07;
+
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(sfxGain);
+        src.start(t);
+        src.onended = function () {
+          try {
+            src.disconnect();
+            bp.disconnect();
+            g.disconnect();
+          } catch (_) {}
+        };
+      }
+    });
+  }
+
+  /**
+   * Plays two soft powdery snow-pat compression sounds when the snowman shapes a snowball.
+   */
+  function playSnowballPack() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const pats = [0.0, 0.23];
+      for (let i = 0; i < pats.length; i++) {
+        const t = now + pats[i];
+        const dur = 0.11;
+        const len = Math.max(64, Math.floor(audioCtx.sampleRate * dur));
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let s = 0; s < len; s++) {
+          const phase = s / len;
+          const env = Math.sin(Math.PI * phase) * Math.pow(1 - phase, 0.7);
+          ch[s] = (Math.random() * 2 - 1) * env;
+        }
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1450 + i * 200;
+        bp.Q.value = 1.5;
+
+        const g = audioCtx.createGain();
+        g.gain.value = 0.065;
+
+        // Whisper-soft icy crystal shimmer layer
+        const shimmerBp = audioCtx.createBiquadFilter();
+        shimmerBp.type = 'bandpass';
+        shimmerBp.frequency.value = 4500;
+        shimmerBp.Q.value = 3.0;
+
+        const sg = audioCtx.createGain();
+        sg.gain.value = 0.02;
+
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(sfxGain);
+
+        src.connect(shimmerBp);
+        shimmerBp.connect(sg);
+        sg.connect(sfxGain);
+
+        src.start(t);
+        src.onended = function () {
+          try {
+            src.disconnect();
+            bp.disconnect();
+            g.disconnect();
+            shimmerBp.disconnect();
+            sg.disconnect();
+          } catch (_) {}
+        };
+      }
+    });
+  }
+
+  /**
+   * Plays a gentle airy whoosh + delicate rising celesta grace interval when throwing the snowball.
+   */
+  function playSnowballWhoosh() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const dur = 0.38;
+      const len = Math.max(128, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let s = 0; s < len; s++) {
+        ch[s] = Math.random() * 2 - 1;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 2.2;
+      bp.frequency.setValueAtTime(360, now);
+      bp.frequency.exponentialRampToValueAtTime(1180, now + 0.16);
+      bp.frequency.exponentialRampToValueAtTime(480, now + dur);
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.075, now + 0.14);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(sfxGain);
+      src.start(now);
+      src.onended = function () {
+        try {
+          src.disconnect();
+          bp.disconnect();
+          g.disconnect();
+        } catch (_) {}
+      };
+
+      // Delicate rising celesta grace interval
+      playMusicBoxTone(NOTE_FREQ.G5, now + 0.03, 0.42, 0.045, -0.18, sfxGain);
+      playMusicBoxTone(NOTE_FREQ.C6, now + 0.10, 0.48, 0.045, -0.04, sfxGain);
+    });
+  }
+
+  /**
+   * Plays a delicate Christmas bell arpeggio + icy crystal shimmer when the snowball bursts.
+   */
+  function playSnowmanBurstBell() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const notes = ['G5', 'B5', 'D6', 'G6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        const pan = -0.22 + (i / (notes.length - 1)) * 0.44;
+        playMusicBoxTone(
+          freq,
+          now + i * 0.048,
+          0.85 + i * 0.2,
+          i === notes.length - 1 ? 0.145 : 0.11,
+          pan,
+          sfxGain
+        );
+      }
+
+      // Soft metallic bell overtone shimmer on top bells (D6, G6)
+      const overtones = [
+        { freq: NOTE_FREQ.D6 * 2, delay: 0.096, gain: 0.022, pan: 0.06 },
+        { freq: NOTE_FREQ.G6 * 2, delay: 0.144, gain: 0.026, pan: 0.20 },
+      ];
+      for (let i = 0; i < overtones.length; i++) {
+        const ot = overtones[i];
+        const t = now + ot.delay;
+        let outNode = sfxGain;
+        let panner = null;
+        if (typeof audioCtx.createStereoPanner === 'function') {
+          panner = audioCtx.createStereoPanner();
+          panner.pan.value = ot.pan;
+          panner.connect(sfxGain);
+          outNode = panner;
+        }
+        const og = audioCtx.createGain();
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.linearRampToValueAtTime(ot.gain, t + 0.005);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+        og.connect(outNode);
+
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(ot.freq, t);
+        osc.connect(og);
+        osc.start(t);
+        osc.stop(t + 0.58);
+        osc.onended = function () {
+          try {
+            osc.disconnect();
+            og.disconnect();
+            if (panner) panner.disconnect();
+          } catch (_) {}
+        };
+      }
+
+      // Delicate icy micro-sparkle burst
+      const dur = 0.06;
+      const len = Math.max(48, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let s = 0; s < len; s++) {
+        ch[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / len, 2.2);
+      }
+      const nSrc = audioCtx.createBufferSource();
+      nSrc.buffer = buf;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 5200;
+      bp.Q.value = 4.2;
+
+      const ng = audioCtx.createGain();
+      ng.gain.value = 0.035;
+
+      nSrc.connect(bp);
+      bp.connect(ng);
+      ng.connect(sfxGain);
+      nSrc.start(now + 0.02);
+      nSrc.onended = function () {
+        try {
+          nSrc.disconnect();
+          bp.disconnect();
+          ng.disconnect();
+        } catch (_) {}
+      };
+    });
+  }
+
+  /**
+   * Plays a delicate distant sky-firework bell twinkle with stereo panning.
+   */
+  function playFireworkTwinkle(panValue, pitchIndex) {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const pan = Math.max(-0.55, Math.min(0.55, Number(panValue) || 0));
+      const pairs = [
+        ['E6', 'G6'],
+        ['D6', 'G6'],
+        ['C6', 'E6'],
+        ['B5', 'E6'],
+      ];
+      const idx = Math.abs(Number(pitchIndex) || 0) % pairs.length;
+      const notes = pairs[idx];
+
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        playMusicBoxTone(freq, now + i * 0.055, 0.72 + i * 0.2, i === 0 ? 0.048 : 0.064, pan, sfxGain);
+      }
+
+      // Whisper-soft frost shimmer
+      const dur = 0.045;
+      const len = Math.max(36, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let s = 0; s < len; s++) {
+        ch[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / len, 2.5);
+      }
+      const nSrc = audioCtx.createBufferSource();
+      nSrc.buffer = buf;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 5400 + idx * 240;
+      bp.Q.value = 4.6;
+
+      const ng = audioCtx.createGain();
+      ng.gain.value = 0.018;
+
+      let outNode = sfxGain;
+      let panner = null;
+      if (typeof audioCtx.createStereoPanner === 'function') {
+        panner = audioCtx.createStereoPanner();
+        panner.pan.value = pan;
+        panner.connect(sfxGain);
+        outNode = panner;
+      }
+
+      nSrc.connect(bp);
+      bp.connect(ng);
+      ng.connect(outNode);
+      nSrc.start(now + 0.015);
+      nSrc.onended = function () {
+        try {
+          nSrc.disconnect();
+          bp.disconnect();
+          ng.disconnect();
+          if (panner) panner.disconnect();
+        } catch (_) {}
+      };
+    });
   }
 
   global.MusicBox = {
@@ -615,10 +1324,25 @@
     start: start,
     pause: pause,
     toggle: toggle,
+    unlockAudio: unlockAudio,
     isPlaying: isPlaying,
     playGiftOpenChime: playGiftOpenChime,
     playHoverTine: playHoverTine,
     playPickupSparkle: playPickupSparkle,
-    playFinaleSparkle: playFinaleSparkle
+    playFinaleSparkle: playFinaleSparkle,
+    playSurpriseBoop: playSurpriseBoop,
+    playHangOrnament: playHangOrnament,
+    playStarWaveChime: playStarWaveChime,
+    playSleighBells: playSleighBells,
+    playWishLaunchChime: playWishLaunchChime,
+    playSnowmanChime: playSnowmanChime,
+    playSnowballPack: playSnowballPack,
+    playSnowballWhoosh: playSnowballWhoosh,
+    playSnowmanBurstBell: playSnowmanBurstBell,
+    playFireworkTwinkle: playFireworkTwinkle,
+    playChoirBell: playChoirBell,
+    playChoirFinaleChord: playChoirFinaleChord,
+    startHearthAmbience: startHearthAmbience,
+    stopHearthAmbience: stopHearthAmbience
   };
 })(window);

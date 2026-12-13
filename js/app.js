@@ -50,7 +50,10 @@
   }
 
   function resizeCanvasToElement(canvas, ctx, targetEl) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Full-screen effect canvases are layered; capping at 1.5 DPR cuts their
+    // backing-store memory and fill cost by ~44% versus DPR 2 with little
+    // visible difference at normal viewing distances.
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = targetEl ? targetEl.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
     const width = Math.max(1, Math.round(rect.width || window.innerWidth));
     const height = Math.max(1, Math.round(rect.height || window.innerHeight));
@@ -177,11 +180,26 @@
       if (prefersReducedMotion) renderLights(performance.now());
     }
 
+    let starWaveStartMs = -Infinity;
+    const STAR_WAVE_DURATION_MS = 2400;
+    function triggerStarWave() {
+      starWaveStartMs = performance.now();
+      if (prefersReducedMotion) renderLights(performance.now());
+    }
+
     function sparkleBoost(nowMs, order) {
+      let total = 0;
       const k = (nowMs - sparkleStartMs) / SPARKLE_DURATION_MS;
-      if (k < 0 || k > 1) return 0;
-      const wave = Math.exp(-Math.pow((k * 1.5 - order) * 4.2, 2));
-      return wave * (1 - k * 0.5);
+      if (k >= 0 && k <= 1) {
+        total += Math.exp(-Math.pow((k * 1.5 - order) * 4.2, 2)) * (1 - k * 0.5);
+      }
+      const wk = (nowMs - starWaveStartMs) / STAR_WAVE_DURATION_MS;
+      if (wk >= 0 && wk <= 1) {
+        // Sweeps down from Bethlehem Star (order = 1) to lower boughs (order = 0)
+        const waveFront = 1.15 - wk * 1.35;
+        total += Math.exp(-Math.pow((order - waveFront) * 4.6, 2)) * (1 - wk * 0.32) * 1.25;
+      }
+      return total;
     }
 
     let tick = 0;
@@ -275,17 +293,17 @@
     }
 
     window.requestAnimationFrame(renderLights);
-    return { triggerCascade, sparkle };
+    return { triggerCascade, sparkle, triggerStarWave };
   }
 
   // --- 3. Foreground Atmosphere & Magical Golden Miracle Vortex (#confetti-canvas) ---
   function createForegroundFXController(canvas) {
     if (!canvas) {
-      return { burstMiracle: () => {}, emitHoverSparks: () => {} };
+      return { burstMiracle: () => {}, emitHoverSparks: () => {}, emitSnowPuff: () => {}, emitStarBurst: () => {} };
     }
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      return { burstMiracle: () => {}, emitHoverSparks: () => {} };
+      return { burstMiracle: () => {}, emitHoverSparks: () => {}, emitSnowPuff: () => {}, emitStarBurst: () => {} };
     }
 
     let { width, height } = resizeCanvasToElement(canvas, ctx, null);
@@ -317,6 +335,7 @@
     }));
 
     let miracleSparks = [];
+    let snowPuffs = [];
     let lightFlares = [];
 
     const SPARK_PALETTE = [
@@ -326,6 +345,54 @@
       '245, 239, 227', // Ivory sparkle (#F5EFE3)
       '181, 55, 61',   // Subtle crimson ember (#B5373D)
     ];
+
+    function emitSnowPuff(originX, originY) {
+      if (prefersReducedMotion) return;
+      for (let i = 0; i < 16; i += 1) {
+        const angle = -Math.PI + Math.random() * Math.PI * 2;
+        const speed = 0.65 + Math.random() * 1.45;
+        snowPuffs.push({
+          x: originX + (Math.random() - 0.5) * 34,
+          y: originY + (Math.random() - 0.5) * 26,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed * 0.7 - 0.35,
+          r: 1.8 + Math.random() * 2.4,
+          alpha: 0.88,
+          fade: 0.015 + Math.random() * 0.01,
+          gravity: 0.032,
+          drag: 0.975,
+        });
+      }
+    }
+
+    function emitStarBurst(originX, originY) {
+      lightFlares.push({
+        x: originX,
+        y: originY,
+        r: 10,
+        maxR: Math.min(width, height) * 0.19,
+        alpha: 0.72,
+      });
+      const count = prefersReducedMotion ? 10 : 28;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.1 + Math.random() * 2.9;
+        miracleSparks.push({
+          x: originX + (Math.random() - 0.5) * 8,
+          y: originY + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 1.5 + Math.random() * 2.4,
+          rgb: SPARK_PALETTE[i % 4],
+          alpha: 0.98,
+          fade: 0.014 + Math.random() * 0.01,
+          gravity: 0.012,
+          drag: 0.968,
+          swirl: (Math.random() - 0.5) * 0.08,
+          isStar: i % 2 === 0,
+        });
+      }
+    }
 
     function emitHoverSparks(originX, originY) {
       if (prefersReducedMotion) return;
@@ -411,6 +478,28 @@
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // 1b. Powdery soft snow puffs (Snowman interaction)
+      if (snowPuffs.length) {
+        const nextPuffs = [];
+        for (let i = 0; i < snowPuffs.length; i += 1) {
+          const sp = snowPuffs[i];
+          sp.vy += sp.gravity;
+          sp.vx *= sp.drag;
+          sp.vy *= sp.drag;
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.alpha -= sp.fade;
+          if (sp.alpha > 0.02) {
+            nextPuffs.push(sp);
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(245, 248, 255, ${sp.alpha.toFixed(3)})`;
+            ctx.fill();
+          }
+        }
+        snowPuffs = nextPuffs;
       }
 
       // 2. Ambient warm golden miracle motes (additive glow)
@@ -512,7 +601,7 @@
     });
 
     window.requestAnimationFrame(renderFX);
-    return { burstMiracle, emitHoverSparks };
+    return { burstMiracle, emitHoverSparks, emitSnowPuff, emitStarBurst };
   }
 
   // --- 4. Gentle Camera Drift & Multi-Layer Damped Parallax ---
@@ -701,6 +790,13 @@
     const giftName = document.getElementById('gift-name');
     const giftDescription = document.getElementById('gift-description');
     const giftWish = document.getElementById('gift-wish');
+    const letterArticle = document.getElementById('christmas-letter');
+    const keepsakeKicker = document.getElementById('keepsake-kicker');
+    const postmarkLeft = document.getElementById('postmark-left');
+    const postmarkRight = document.getElementById('postmark-right');
+    const letterSalutation = document.getElementById('letter-salutation');
+    const signoffLine = document.getElementById('signoff-line');
+    const signoffMark = document.getElementById('signoff-mark');
 
     initBackSnowfall(snowCanvas);
     const treeLights = createTreeLightsController(treeLightsCanvas, heroTreeWrap);
@@ -732,6 +828,36 @@
 
     const musicBox = window.MusicBox;
     let userInteractedWithMusic = false;
+    let cabinPeekCtrl = null;
+    let wishingStarsCtrl = null;
+
+    const elfChoir =
+      window.ElfChoir &&
+      window.ElfChoir.init({
+        container: document.getElementById('elf-choir'),
+        canvas: document.getElementById('elf-choir-canvas'),
+        reducedMotion: prefersReducedMotion,
+        onNote: (note, index, total) => playSfx('playChoirBell', note, index, total),
+        onCelebrate: () => playSfx('playChoirFinaleChord'),
+      });
+
+    function syncElfChoirActive() {
+      if (!elfChoir) return;
+      const welcomeClosed = !welcomeOverlay || welcomeOverlay.classList.contains('hidden');
+      const bgmPlaying = Boolean(
+        musicBox && typeof musicBox.isPlaying === 'function' && musicBox.isPlaying(),
+      );
+      elfChoir.setActive(welcomeClosed && !bgmPlaying);
+    }
+
+    function syncElfChoirSuppressed() {
+      if (!elfChoir) return;
+      const suppressed =
+        Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
+        Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()) ||
+        Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen());
+      elfChoir.setSuppressed(suppressed);
+    }
 
     async function handleEnterWithMusic() {
       userInteractedWithMusic = true;
@@ -748,6 +874,7 @@
         const playing = typeof musicBox.isPlaying === 'function' ? musicBox.isPlaying() : true;
         syncMusicButton(playing);
       }
+      syncElfChoirActive();
     }
 
     function handleEnterQuietly(event) {
@@ -757,9 +884,15 @@
       if (musicBox && typeof musicBox.pause === 'function') {
         musicBox.pause();
       }
+      if (musicBox && typeof musicBox.unlockAudio === 'function') {
+        musicBox.unlockAudio();
+      }
       syncMusicButton(false);
       hideWelcomeOverlay();
       playCinematicEntrance(treeLights);
+      window.setTimeout(() => {
+        syncElfChoirActive();
+      }, prefersReducedMotion ? 50 : 380);
     }
 
     if (startPartyBtn) {
@@ -794,8 +927,13 @@
                 : false;
           userToggledMute = !resolvedPlaying;
           syncMusicButton(resolvedPlaying);
+          if (!resolvedPlaying && musicBox && typeof musicBox.unlockAudio === 'function') {
+            musicBox.unlockAudio();
+          }
+          syncElfChoirActive();
         } catch (_) {
           syncMusicButton(false);
+          syncElfChoirActive();
         }
       });
     }
@@ -813,8 +951,29 @@
       }, 2200);
     }
 
-    function openGiftModal(gift, wish) {
+    function getThemeById(id) {
+      const themes = Array.isArray(window.CARD_THEMES) ? window.CARD_THEMES : [];
+      return themes.find((t) => t.id === id) || themes[0] || null;
+    }
+
+    function openGiftModal(gift, wish, options = {}) {
       if (!giftModal) return;
+      const mode = options.mode || 'gift';
+      const themeObj = getThemeById(options.theme || 'wax-crimson');
+
+      if (letterArticle && themeObj) {
+        letterArticle.setAttribute('data-theme', themeObj.id);
+      }
+      if (keepsakeKicker && themeObj) {
+        keepsakeKicker.textContent =
+          mode === 'hanging-card' ? 'THIỆP CHÚC TREO CÀNH THÔNG' : themeObj.kicker;
+      }
+      if (postmarkLeft && themeObj) postmarkLeft.textContent = themeObj.postmarkLeft;
+      if (postmarkRight && themeObj) postmarkRight.textContent = themeObj.postmarkRight;
+      if (letterSalutation && themeObj) letterSalutation.textContent = themeObj.salutation;
+      if (signoffLine && themeObj) signoffLine.textContent = themeObj.signoff;
+      if (signoffMark && themeObj) signoffMark.textContent = themeObj.signature;
+
       if (giftImage && gift) {
         giftImage.src = gift.image;
         giftImage.alt = gift.name || 'Món quà Giáng Sinh';
@@ -823,15 +982,27 @@
         giftName.textContent = gift.name;
       }
       if (giftDescription && gift) {
-        giftDescription.textContent = gift.description;
+        giftDescription.textContent = gift.description || '';
       }
       if (giftWish) {
         giftWish.textContent = wish || '';
+      }
+      if (anotherGiftBtn) {
+        anotherGiftBtn.classList.remove('hidden');
+        if (anotherGiftLabel) {
+          anotherGiftLabel.textContent =
+            mode === 'hanging-card'
+              ? 'Khép tấm thiệp'
+              : availableBoxes().length > 0
+                ? 'Chọn gói quà khác'
+                : 'Khép lá thư';
+        }
       }
       if (copyToast) {
         copyToast.classList.add('hidden');
       }
       giftModal.classList.remove('hidden');
+      syncElfChoirSuppressed();
 
       if (!prefersReducedMotion && window.gsap) {
         window.gsap.fromTo(
@@ -918,9 +1089,10 @@
         return {
           boxes: Array.isArray(parsed.boxes) ? parsed.boxes.map(String) : [],
           gifts: Array.isArray(parsed.gifts) ? parsed.gifts.map(String) : [],
+          cards: parsed.cards && typeof parsed.cards === 'object' ? parsed.cards : {},
         };
       } catch (_) {
-        return { boxes: [], gifts: [] };
+        return { boxes: [], gifts: [], cards: {} };
       }
     }
 
@@ -933,6 +1105,16 @@
     }
 
     const deliveredRecord = readDelivered();
+    const hangingCardBtns = Array.from(document.querySelectorAll('.tree-hanging-card'));
+    const hangingCardByBoxId = new Map();
+    hangingCardBtns.forEach((btn) => {
+      const forBox = String(btn.getAttribute('data-for-box') || '');
+      if (forBox) hangingCardByBoxId.set(forBox, btn);
+    });
+
+    function getHangingCard(id) {
+      return hangingCardByBoxId.get(String(id)) || null;
+    }
 
     function boxId(box) {
       return String(box.getAttribute('data-box-id') || '');
@@ -964,6 +1146,7 @@
     // Restore sessionStorage state so refreshing never brings back delivered gifts
     giftBoxes.forEach((box) => {
       const id = boxId(box);
+      const pairedCard = getHangingCard(id);
       if (deliveredRecord.boxes.includes(id)) {
         giftStates.set(id, GIFT_STATES.DELIVERED);
         box.dataset.giftState = GIFT_STATES.DELIVERED;
@@ -971,6 +1154,7 @@
         box.disabled = true;
         box.setAttribute('aria-hidden', 'true');
         box.tabIndex = -1;
+        if (pairedCard) pairedCard.classList.add('is-revealed');
       } else {
         giftStates.set(id, GIFT_STATES.AVAILABLE);
         box.dataset.giftState = GIFT_STATES.AVAILABLE;
@@ -995,7 +1179,8 @@
         box.style.zIndex = String(100 + Math.round((bottom / Hc) * 1000));
       });
       if (santaLog && !santaLog.classList.contains('hidden')) {
-        const bottom = santaLog.offsetTop + santaLog.offsetHeight * 0.9;
+        const seatGround = (window.SANTA_ART && window.SANTA_ART.seat && window.SANTA_ART.seat.ground) || 0.88;
+        const bottom = santaLog.offsetTop + santaLog.offsetHeight * seatGround;
         santaLog.style.zIndex = String(100 + Math.round((bottom / Hc) * 1000));
       }
     }
@@ -1013,20 +1198,20 @@
     }
 
     function obstacleFootprints(excludeBox) {
-      const H = santa ? santa.sizePx() : 120;
-      const halfBody = H * 0.16;
+      const H = santa ? santa.sizePx() : 110;
+      const halfBody = H * 0.14;
       const rects = [];
       giftBoxes.forEach((box) => {
         if (box === excludeBox) return;
         const st = getGiftState(box);
         if (st === GIFT_STATES.DELIVERED || st === GIFT_STATES.PICKED_UP || st === GIFT_STATES.DELIVERING) return;
         const r = giftRectPx(box);
-        rects.push({ l: r.l - halfBody, r: r.r + halfBody, t: r.t + r.h * 0.6, b: r.b + 3 });
+        rects.push({ l: r.l - halfBody, r: r.r + halfBody, t: r.t + r.h * 0.66, b: r.b + 2 });
       });
       if (heroTreeWrap) {
         const cx = heroTreeWrap.offsetLeft + heroTreeWrap.offsetWidth / 2;
         const base = heroTreeWrap.offsetTop + heroTreeWrap.offsetHeight * 0.985;
-        rects.push({ l: cx - H * 0.3, r: cx + H * 0.3, t: base - H * 0.25, b: base + 2 });
+        rects.push({ l: cx - H * 0.28, r: cx + H * 0.28, t: base - H * 0.22, b: base + 2 });
       }
       if (santaLog && !santaLog.classList.contains('hidden')) {
         rects.push({
@@ -1088,7 +1273,7 @@
     }
 
     function playSfx(fn, ...args) {
-      if (!musicBox || userToggledMute || typeof musicBox[fn] !== 'function') return;
+      if (!musicBox || typeof musicBox[fn] !== 'function') return;
       try {
         musicBox[fn](...args);
       } catch (_) {
@@ -1108,6 +1293,7 @@
         Promise.resolve(musicBox.start())
           .then(() => {
             syncMusicButton(musicBox.isPlaying());
+            syncElfChoirActive();
           })
           .catch(() => {});
       }
@@ -1220,6 +1406,7 @@
     function closeGiftModal() {
       if (!giftModal || giftModal.classList.contains('hidden')) return;
       giftModal.classList.add('hidden');
+      syncElfChoirSuppressed();
       if (copyToastTimerId) {
         window.clearTimeout(copyToastTimerId);
         copyToastTimerId = null;
@@ -1228,6 +1415,24 @@
         copyToast.classList.add('hidden');
       }
       runFinale();
+    }
+
+    // Gently awaken & illuminate the corresponding hanging greeting card on the tree
+    async function awakenHangingCard(id) {
+      const cardEl = getHangingCard(id);
+      if (!cardEl) return;
+      cardEl.classList.remove('is-awakening');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('is-awakening');
+      const rect = cardEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height * 0.64;
+      frontFX.emitHoverSparks(cx, cy);
+      frontFX.emitHoverSparks(cx, cy);
+      treeLights.sparkle();
+      await new Promise((resolve) => window.setTimeout(resolve, prefersReducedMotion ? 110 : 540));
+      cardEl.classList.remove('is-awakening');
+      cardEl.classList.add('is-revealed');
     }
 
     let deliveryActive = false;
@@ -1245,6 +1450,8 @@
 
       const id = boxId(box);
       const parcelImg = box.querySelector('.parcel-img');
+      const pairedCard = getHangingCard(id);
+      if (pairedCard) pairedCard.classList.add('is-linked-hover');
 
       try {
         if (santa) {
@@ -1278,14 +1485,26 @@
           await flyGiftToViewer({ left: r.left, top: r.top, width: r.width, height: r.height, img: parcelImg });
         }
 
+        // Step 2: Illuminate & gently animate the paired hanging card on the tree
+        await awakenHangingCard(id);
+
+        // Step 3 & 4: Persist delivered gift & reveal the greeting card modal
         const { chosenGift, chosenWish } = chooseGiftAndWish();
+        const themePool = Array.isArray(window.CARD_THEMES) ? window.CARD_THEMES : [];
+        const cardTheme =
+          (pairedCard && pairedCard.getAttribute('data-theme')) ||
+          (themePool.length
+            ? themePool[(Math.max(1, Number(id) || 1) - 1) % themePool.length].id
+            : 'wax-crimson');
         setGiftState(box, GIFT_STATES.DELIVERED);
         deliveredRecord.boxes = Array.from(new Set([...deliveredRecord.boxes, id]));
         if (chosenGift) deliveredRecord.gifts = Array.from(new Set([...deliveredRecord.gifts, chosenGift.id]));
+        if (!deliveredRecord.cards || typeof deliveredRecord.cards !== 'object') deliveredRecord.cards = {};
+        deliveredRecord.cards[id] = { gift: chosenGift, wish: chosenWish, theme: cardTheme };
         writeDelivered(deliveredRecord);
         if (allDelivered()) finaleQueued = true;
         updateAnotherGiftLabel();
-        openGiftModal(chosenGift, chosenWish);
+        openGiftModal(chosenGift, chosenWish, { mode: 'gift', theme: cardTheme });
 
         // Santa waves and returns to his log seat while the visitor enjoys the letter
         if (santa) {
@@ -1303,6 +1522,7 @@
         }
       } finally {
         box.classList.remove('is-selected');
+        if (pairedCard) pairedCard.classList.remove('is-linked-hover');
         deliveryActive = false;
         isOpeningGift = false;
         setGiftsLocked(false);
@@ -1310,13 +1530,15 @@
       }
     }
 
-    // Interactive Parcels: hover glow + Santa glance, click / touch / keyboard to deliver
+    // Interactive Parcels: hover glow + Santa glance + linked hanging-card shimmer
     giftBoxes.forEach((box) => {
       const id = boxId(box);
+      const pairedCard = getHangingCard(id);
 
       const glanceAt = () => {
         if (deliveryActive || getGiftState(box) !== GIFT_STATES.AVAILABLE) return;
         box.classList.add('is-highlighted');
+        if (pairedCard) pairedCard.classList.add('is-linked-hover');
         if (santa && santa.isIdle()) {
           const geo = santa.seatGeometry();
           const g = giftRectPx(box);
@@ -1326,6 +1548,7 @@
 
       const glanceAway = () => {
         box.classList.remove('is-highlighted');
+        if (pairedCard && !deliveryActive) pairedCard.classList.remove('is-linked-hover');
         if (santa && santa.isIdle()) santa.setGlance(0);
       };
 
@@ -1348,13 +1571,152 @@
       });
     });
 
+    // Interactive Tree-Hanging Greeting Cards:
+    // Clicking a hanging card opens that greeting card directly on the spot
+    // (independent from Santa fetching a gift box on the snow).
+    const groundCardsPool = Array.isArray(window.GROUND_CARDS) ? window.GROUND_CARDS : [];
+    const findGroundCard = (gid) => groundCardsPool.find((g) => g.id === gid) || null;
+    const HANGING_CARD_ENTRIES = {
+      '1': {
+        theme: 'wax-crimson',
+        title: 'Thiệp Sáp Đỏ Đêm Đông',
+        image: 'assets/gifts/candy-cane.png',
+        description: 'Phong thư giấy ngà đóng dấu sáp đỏ treo nhẹ trên cành thông phủ tuyết.',
+        wish: 'Chúc bạn một đêm Giáng Sinh dịu êm: ngoài trời tuyết rơi khe khẽ, còn trong lòng lúc nào cũng ấm áp và bình an.',
+      },
+      '2': (() => {
+        const g = findGroundCard('g3');
+        return g
+          ? { theme: g.theme, title: g.title, image: g.image, description: g.description, wish: g.wish }
+          : {
+              theme: 'pine-kraft',
+              title: 'Lá Thư Giấy Kraft Hương Quế',
+              image: 'assets/gifts/gingerbread.png',
+              description: 'Một phong thư giấy nâu buộc sợi gai mộc mạc, thoang thoảng mùi bánh gừng mới nướng.',
+              wish: 'Chúc bạn một đêm Giáng Sinh thật thảnh thơi, giữ lại nụ cười và những người thương yêu bên cạnh.',
+            };
+      })(),
+      '3': (() => {
+        const g = findGroundCard('g1');
+        return g
+          ? { theme: g.theme, title: g.title, image: g.image, description: g.description, wish: g.wish }
+          : {
+              theme: 'midnight-star',
+              title: 'Bưu Thiếp Dưới Ánh Trăng',
+              image: 'assets/gifts/snow-globe.png',
+              description: 'Tấm bưu thiếp xanh đêm lấp lánh bụi sao vàng, đung đưa nhẹ giữa tán thông.',
+              wish: 'Có những phép màu nhỏ lặng lẽ tỏa sáng ngay trên cành thông trước mắt bạn. Ánh đèn bên căn nhà gỗ kia cũng đang chờ bạn ghé thăm đấy!',
+            };
+      })(),
+      '4': (() => {
+        const g = findGroundCard('g5');
+        return g
+          ? { theme: g.theme, title: g.title, image: g.image, description: g.description, wish: g.wish }
+          : {
+              theme: 'royal-velvet',
+              title: 'Thiệp Nhung Bí Mật Bên Nhà Gỗ',
+              image: 'assets/gifts/hot-cocoa.png',
+              description: 'Tấm thiệp nhung đỏ ánh vàng dường như vừa được gửi từ căn nhà gỗ ấm áp bên đồi tuyết.',
+              wish: 'Ánh lửa bập bùng sau khung cửa sổ căn nhà gỗ bên kia đồi tuyết ấm áp lạ thường — hãy thử ghé lại gần nhìn qua ô cửa kính xem bên trong có điều kỳ diệu gì nhé!',
+            };
+      })(),
+      '5': {
+        theme: 'wax-crimson',
+        title: 'Bưu Thiếp Nhành Thông Tuyết',
+        image: 'assets/gifts/stocking.png',
+        description: 'Tấm thiệp nhỏ treo bằng sợi chỉ vàng mảnh, lưu giữ lời chúc an lành cho mùa lễ hội.',
+        wish: 'Mong mọi điều ước nhỏ bé bạn gửi gắm đêm Giáng Sinh này sẽ dịu dàng nở hoa trong năm mới sắp tới.',
+      },
+      '6': {
+        theme: 'midnight-star',
+        title: 'Lá Thư Ánh Sao Đêm Đông',
+        image: 'assets/gifts/teddy-bear.png',
+        description: 'Phong thư màu trời đêm viền chỉ vàng, gói gọn một cái ôm ấm áp giữa mùa đông.',
+        wish: 'Chúc bạn luôn giữ được nụ cười rạng rỡ, trái tim dịu dàng và thật nhiều khoảnh khắc đáng nhớ bên người thương.',
+      },
+    };
+
+    const HANGING_OPENED_KEY = 'phep-mau-nho:hanging-opened:v1';
+    const hangingOpenedSet = new Set(
+      (() => {
+        try {
+          const parsed = JSON.parse(window.sessionStorage.getItem(HANGING_OPENED_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed.map(String) : [];
+        } catch (_) {
+          return [];
+        }
+      })(),
+    );
+
+    hangingCardBtns.forEach((cardBtn) => {
+      const id = String(cardBtn.getAttribute('data-for-box') || '');
+      if (hangingOpenedSet.has(id)) {
+        cardBtn.classList.add('is-revealed');
+      }
+
+      cardBtn.addEventListener('pointerenter', (event) => {
+        if (deliveryActive) return;
+        if (event.pointerType === 'mouse') {
+          const rect = cardBtn.getBoundingClientRect();
+          frontFX.emitHoverSparks(rect.left + rect.width / 2, rect.top + rect.height * 0.65);
+          playSfx('playHoverTine', id);
+        }
+      });
+
+      cardBtn.addEventListener('click', () => {
+        if (deliveryActive) return;
+        maybeStartMusicOnFirstGift();
+        playSfx('playGiftOpenChime');
+
+        const rect = cardBtn.getBoundingClientRect();
+        frontFX.emitHoverSparks(rect.left + rect.width / 2, rect.top + rect.height * 0.65);
+
+        cardBtn.classList.remove('is-awakening');
+        void cardBtn.offsetWidth;
+        cardBtn.classList.add('is-awakening');
+        window.setTimeout(() => {
+          cardBtn.classList.remove('is-awakening');
+          cardBtn.classList.add('is-revealed');
+        }, prefersReducedMotion ? 80 : 480);
+
+        hangingOpenedSet.add(id);
+        try {
+          window.sessionStorage.setItem(HANGING_OPENED_KEY, JSON.stringify(Array.from(hangingOpenedSet)));
+        } catch (_) {}
+
+        const entry = HANGING_CARD_ENTRIES[id] || HANGING_CARD_ENTRIES['1'];
+        openGiftModal(
+          {
+            name: entry.title,
+            image: entry.image,
+            description: entry.description,
+          },
+          entry.wish,
+          { mode: 'hanging-card', theme: entry.theme || cardBtn.getAttribute('data-theme') || 'wax-crimson' },
+        );
+      });
+    });
+
     layoutDepth();
     updateAnotherGiftLabel();
     if (allDelivered()) {
       finaleQueued = true;
     }
 
-    // Sky Ambience: Santa sleigh & reindeer flyby (activates when SKY_ART.sleigh is present)
+    // Re-sync ground depth & Santa seat once all scene images finish loading
+    window.addEventListener('load', () => {
+      layoutDepth();
+      if (santa) santa.relayout();
+    });
+
+    // Sky Ambience: Aurora Borealis + Santa sleigh & reindeer flyby
+    if (window.SkyAmbience && typeof window.SkyAmbience.createAurora === 'function') {
+      window.SkyAmbience.createAurora({
+        canvas: document.getElementById('aurora-canvas'),
+        reducedMotion: prefersReducedMotion,
+      });
+    }
+
     const sky =
       window.SkyAmbience && window.SKY_ART && window.SKY_ART.sleigh
         ? window.SkyAmbience.createSleighFlyby({
@@ -1365,6 +1727,127 @@
             reducedMotion: prefersReducedMotion,
           })
         : null;
+
+    // Secret Easter Egg #1: Bethlehem Star light wave down the Christmas tree
+    const treeStarTrigger = document.getElementById('tree-star-trigger');
+    let starBlessTimer = null;
+    function triggerStarBlessing() {
+      maybeStartMusicOnFirstGift();
+      treeLights.triggerStarWave();
+      playSfx('playStarWaveChime');
+      if (heroTreeWrap) {
+        heroTreeWrap.classList.remove('is-star-blessed');
+        void heroTreeWrap.offsetWidth;
+        heroTreeWrap.classList.add('is-star-blessed');
+        if (starBlessTimer) window.clearTimeout(starBlessTimer);
+        starBlessTimer = window.setTimeout(() => {
+          heroTreeWrap.classList.remove('is-star-blessed');
+        }, 1600);
+      }
+      if (treeStarTrigger) {
+        const r = treeStarTrigger.getBoundingClientRect();
+        frontFX.emitStarBurst(r.left + r.width / 2, r.top + r.height / 2);
+      }
+    }
+    if (treeStarTrigger) {
+      treeStarTrigger.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        triggerStarBlessing();
+      });
+    }
+
+    // Secret Easter Egg #2: Touch the Full Moon to summon Santa's Sleigh & Shooting Star
+    const moonWrap = document.getElementById('sky-moon');
+    const moonTrigger = document.getElementById('moon-trigger');
+    let moonSummonTimer = null;
+    function summonMoonSleigh() {
+      maybeStartMusicOnFirstGift();
+      playSfx('playSleighBells');
+      if (sky) {
+        sky.flyNow({ force: true });
+        if (typeof sky.triggerShootingStar === 'function') sky.triggerShootingStar();
+      }
+      if (moonWrap) {
+        moonWrap.classList.remove('is-summoning');
+        void moonWrap.offsetWidth;
+        moonWrap.classList.add('is-summoning');
+        if (moonSummonTimer) window.clearTimeout(moonSummonTimer);
+        moonSummonTimer = window.setTimeout(() => {
+          moonWrap.classList.remove('is-summoning');
+        }, 1400);
+        const mr = moonWrap.getBoundingClientRect();
+        frontFX.emitHoverSparks(mr.left + mr.width / 2, mr.top + mr.height / 2);
+      }
+    }
+    if (moonTrigger) {
+      moonTrigger.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        summonMoonSleigh();
+      });
+    }
+
+    // Secret Easter Egg #3: Interactive Magical Snowman (full-screen snowflake fireworks)
+    const snowmanTrigger = document.getElementById('snowman-trigger');
+    const snowdriftWarmSpill = document.querySelector('.snowdrift-warm-spill');
+    let landscapeGlowTimer = null;
+    const snowmanCtrl =
+      window.SnowmanController &&
+      snowmanTrigger &&
+      window.SnowmanController.init({
+        triggerEl: snowmanTrigger,
+        imgEl: snowmanTrigger.querySelector('.prop-art-img'),
+        rigCanvas: document.getElementById('snowman-rig-canvas'),
+        fxCanvas: document.getElementById('snowman-fx-canvas'),
+        treeWrapEl: heroTreeWrap,
+        reducedMotion: prefersReducedMotion,
+        isBusy: () =>
+          Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
+          Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()) ||
+          Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen()),
+        onInteract: maybeStartMusicOnFirstGift,
+        onPackSound: () => playSfx('playSnowballPack'),
+        onThrowSound: () => playSfx('playSnowballWhoosh'),
+        onBurst: () => {
+          treeLights.sparkle();
+          playSfx('playSnowmanBurstBell');
+          if (snowdriftWarmSpill) {
+            snowdriftWarmSpill.classList.add('is-fireworks-glow');
+            if (landscapeGlowTimer) window.clearTimeout(landscapeGlowTimer);
+            landscapeGlowTimer = window.setTimeout(() => {
+              snowdriftWarmSpill.classList.remove('is-fireworks-glow');
+              landscapeGlowTimer = null;
+            }, 1600);
+          }
+        },
+        onFireworkTwinkle: (pan, idx) => playSfx('playFireworkTwinkle', pan, idx),
+      });
+
+    // Secret Easter Egg #4: North Pole Wishing Postbox -> Sky Wishing Stars
+    const wishModalEl = document.getElementById('wish-modal');
+    wishingStarsCtrl =
+      window.WishingStars &&
+      window.WishingStars.init({
+        triggerEl: document.getElementById('postbox-trigger'),
+        modalEl: wishModalEl,
+        starsLayerEl: document.getElementById('wishing-stars-layer'),
+        moonEl: moonWrap,
+        toastEl: document.getElementById('wish-toast'),
+        frontFX,
+        playSfx,
+        onInteract: maybeStartMusicOnFirstGift,
+        reducedMotion: prefersReducedMotion,
+        isBusy: () =>
+          deliveryActive ||
+          Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
+          Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()),
+      });
+
+    if (wishModalEl && typeof window.MutationObserver === 'function') {
+      new window.MutationObserver(syncElfChoirSuppressed).observe(wishModalEl, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
 
     entranceHooks.push(() => {
       if (sky) sky.schedule(3600);
@@ -1377,8 +1860,39 @@
       resizeRaf = window.requestAnimationFrame(() => {
         layoutDepth();
         if (santa) santa.relayout();
+        if (elfChoir) elfChoir.relayout();
+        if (snowmanCtrl) snowmanCtrl.relayout();
       });
     });
+
+    // Cozy Cabin Storytelling Interaction -> Camera Zoom to Window & Cozy Interior Peek
+    cabinPeekCtrl =
+      window.CabinPeek &&
+      window.CabinPeek.init({
+        cabinTrigger: document.getElementById('cabin-trigger'),
+        cabinImg,
+        cameraRig,
+        peekSection: document.getElementById('cabin-peek'),
+        returnBtn: document.getElementById('cabin-return-btn'),
+        reducedMotion: prefersReducedMotion,
+        isBusy: () =>
+          deliveryActive ||
+          Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
+          Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen()),
+        onEnter: () => {
+          syncElfChoirSuppressed();
+          maybeStartMusicOnFirstGift();
+          playSfx('playPickupSparkle');
+          playSfx('startHearthAmbience');
+        },
+        onLeave: () => {
+          if (musicBox && typeof musicBox.stopHearthAmbience === 'function') {
+            musicBox.stopHearthAmbience();
+          }
+          playSfx('playHoverTine', 3);
+          syncElfChoirSuppressed();
+        },
+      });
 
     // Read-only QA / debug inspection hook
     window.__christmasMiracle = {
@@ -1387,6 +1901,25 @@
       isDelivering: () => deliveryActive,
       flySleigh: () => sky && sky.flyNow(),
       allDelivered,
+      hangingCardStates: () =>
+        Object.fromEntries(
+          hangingCardBtns.map((b) => [
+            b.getAttribute('data-for-box'),
+            b.classList.contains('is-revealed') ? 'REVEALED' : 'HANGING',
+          ]),
+        ),
+      isPeekingCabin: () => (cabinPeekCtrl ? cabinPeekCtrl.isOpen() : false),
+      openCabinPeek: () => cabinPeekCtrl && cabinPeekCtrl.open(),
+      closeCabinPeek: () => cabinPeekCtrl && cabinPeekCtrl.close(),
+      triggerStarWave: triggerStarBlessing,
+      summonMoonSleigh,
+      wishCount: () => (wishingStarsCtrl ? wishingStarsCtrl.count() : 0),
+      elfChoirState: () => (elfChoir ? elfChoir.getState() : null),
+      elfChoirSlots: () => (elfChoir ? elfChoir.getSlots() : []),
+      snowmanState: () => (snowmanCtrl ? snowmanCtrl.getState() : null),
+      snowmanPhase: () => (snowmanCtrl ? snowmanCtrl.getPhase() : null),
+      snowmanFxMetrics: () => (snowmanCtrl ? snowmanCtrl.getFxMetrics() : null),
+      triggerSnowman: () => snowmanCtrl && snowmanCtrl.trigger(),
     };
 
     // Letter Actions
@@ -1414,8 +1947,14 @@
     }
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && giftModal && !giftModal.classList.contains('hidden')) {
-        closeGiftModal();
+      if (event.key === 'Escape') {
+        if (wishingStarsCtrl && wishingStarsCtrl.isOpen()) {
+          wishingStarsCtrl.close();
+        } else if (giftModal && !giftModal.classList.contains('hidden')) {
+          closeGiftModal();
+        } else if (cabinPeekCtrl && cabinPeekCtrl.isOpen()) {
+          cabinPeekCtrl.close();
+        }
       }
     });
 
@@ -1428,19 +1967,23 @@
             hideWelcomeOverlay();
             syncMusicButton(true);
             playCinematicEntrance(treeLights);
+            syncElfChoirActive();
           } else {
             showWelcomeOverlay();
             syncMusicButton(false);
+            syncElfChoirActive();
           }
         })
         .catch(() => {
           if (userInteractedWithMusic) return;
           showWelcomeOverlay();
           syncMusicButton(false);
+          syncElfChoirActive();
         });
     } else {
       syncMusicButton(false);
       playCinematicEntrance(treeLights);
+      syncElfChoirActive();
     }
   });
 })();

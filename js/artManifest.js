@@ -40,7 +40,32 @@
   "chimney": [
     0.3203,
     0.025
-  ]
+  ],
+  "windowCenter": [
+    0.7224,
+    0.5947
+  ],
+  "interior": {
+    "roomSrc": "assets/scene/cabin-interior.png",
+    "windowFrameSrc": "assets/scene/cabin-window-frame.png",
+    "fireStripSrc": "assets/scene/cabin-fire-frames.png",
+    "fireStripFrames": 6,
+    "anchors": {
+      "hearth": { "u": 0.493, "v": 0.633, "w": 0.135, "h": 0.195 },
+      "floorReflection": { "u": 0.493, "v": 0.84, "rx": 0.24, "ry": 0.10 },
+      "cocoaSteam": { "u": 0.783, "v": 0.635 },
+      "snowGlobe": { "u": 0.848, "v": 0.646, "r": 0.036 },
+      "treeLights": [
+        [0.145, 0.23], [0.195, 0.30], [0.115, 0.36], [0.225, 0.42],
+        [0.160, 0.48], [0.095, 0.55], [0.235, 0.57], [0.170, 0.63],
+        [0.115, 0.68], [0.215, 0.70]
+      ],
+      "mantelLights": [
+        [0.375, 0.39], [0.425, 0.395], [0.475, 0.39],
+        [0.520, 0.39], [0.568, 0.395], [0.612, 0.39]
+      ]
+    }
+  }
 };
   global.SANTA_ART = {
   "logBenchSrc": "assets/scene/log-bench.png",
