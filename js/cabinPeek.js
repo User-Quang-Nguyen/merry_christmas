@@ -75,31 +75,38 @@
     let fireStripImg = null;
     const fireFrameCount = Math.max(1, Number(interiorCfg.fireStripFrames) || 6);
 
-    // Asynchronously probe generated painterly assets without causing broken <img> icons
-    probeOptionalImage(interiorCfg.roomSrc, (img) => {
-      hasRoomArt = true;
-      if (interiorImgEl) {
-        interiorImgEl.src = img.src;
-        interiorImgEl.classList.remove('hidden');
-      }
-      if (frostedFallbackEl) {
-        frostedFallbackEl.classList.add('hidden');
-      }
-    });
+    // The room artwork is large and only used after the visitor opens the cabin.
+    // Keep it out of the initial page-load/decode burst and request it once on demand.
+    let interiorAssetsRequested = false;
+    function loadInteriorAssets() {
+      if (interiorAssetsRequested) return;
+      interiorAssetsRequested = true;
 
-    probeOptionalImage(interiorCfg.windowFrameSrc, (img) => {
-      if (windowFrameImgEl) {
-        windowFrameImgEl.src = img.src;
-        windowFrameImgEl.classList.remove('hidden');
-      }
-      if (naturalSillEl) {
-        naturalSillEl.classList.add('hidden');
-      }
-    });
+      probeOptionalImage(interiorCfg.roomSrc, (img) => {
+        hasRoomArt = true;
+        if (interiorImgEl) {
+          interiorImgEl.src = img.src;
+          interiorImgEl.classList.remove('hidden');
+        }
+        if (frostedFallbackEl) {
+          frostedFallbackEl.classList.add('hidden');
+        }
+      });
 
-    probeOptionalImage(interiorCfg.fireStripSrc, (img) => {
-      fireStripImg = img;
-    });
+      probeOptionalImage(interiorCfg.windowFrameSrc, (img) => {
+        if (windowFrameImgEl) {
+          windowFrameImgEl.src = img.src;
+          windowFrameImgEl.classList.remove('hidden');
+        }
+        if (naturalSillEl) {
+          naturalSillEl.classList.add('hidden');
+        }
+      });
+
+      probeOptionalImage(interiorCfg.fireStripSrc, (img) => {
+        fireStripImg = img;
+      });
+    }
 
     let open = false;
     let transitioning = false;
@@ -453,6 +460,7 @@
       if (open || transitioning) return;
       if (typeof isBusy === 'function' && isBusy()) return;
 
+      loadInteriorAssets();
       transitioning = true;
       open = true;
       if (typeof onEnter === 'function') onEnter();

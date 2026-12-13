@@ -50,7 +50,10 @@
   }
 
   function resizeCanvasToElement(canvas, ctx, targetEl) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Full-screen effect canvases are layered; capping at 1.5 DPR cuts their
+    // backing-store memory and fill cost by ~44% versus DPR 2 with little
+    // visible difference at normal viewing distances.
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const rect = targetEl ? targetEl.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
     const width = Math.max(1, Math.round(rect.width || window.innerWidth));
     const height = Math.max(1, Math.round(rect.height || window.innerHeight));
@@ -177,11 +180,26 @@
       if (prefersReducedMotion) renderLights(performance.now());
     }
 
+    let starWaveStartMs = -Infinity;
+    const STAR_WAVE_DURATION_MS = 2400;
+    function triggerStarWave() {
+      starWaveStartMs = performance.now();
+      if (prefersReducedMotion) renderLights(performance.now());
+    }
+
     function sparkleBoost(nowMs, order) {
+      let total = 0;
       const k = (nowMs - sparkleStartMs) / SPARKLE_DURATION_MS;
-      if (k < 0 || k > 1) return 0;
-      const wave = Math.exp(-Math.pow((k * 1.5 - order) * 4.2, 2));
-      return wave * (1 - k * 0.5);
+      if (k >= 0 && k <= 1) {
+        total += Math.exp(-Math.pow((k * 1.5 - order) * 4.2, 2)) * (1 - k * 0.5);
+      }
+      const wk = (nowMs - starWaveStartMs) / STAR_WAVE_DURATION_MS;
+      if (wk >= 0 && wk <= 1) {
+        // Sweeps down from Bethlehem Star (order = 1) to lower boughs (order = 0)
+        const waveFront = 1.15 - wk * 1.35;
+        total += Math.exp(-Math.pow((order - waveFront) * 4.6, 2)) * (1 - wk * 0.32) * 1.25;
+      }
+      return total;
     }
 
     let tick = 0;
@@ -275,17 +293,17 @@
     }
 
     window.requestAnimationFrame(renderLights);
-    return { triggerCascade, sparkle };
+    return { triggerCascade, sparkle, triggerStarWave };
   }
 
   // --- 3. Foreground Atmosphere & Magical Golden Miracle Vortex (#confetti-canvas) ---
   function createForegroundFXController(canvas) {
     if (!canvas) {
-      return { burstMiracle: () => {}, emitHoverSparks: () => {} };
+      return { burstMiracle: () => {}, emitHoverSparks: () => {}, emitSnowPuff: () => {}, emitStarBurst: () => {} };
     }
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      return { burstMiracle: () => {}, emitHoverSparks: () => {} };
+      return { burstMiracle: () => {}, emitHoverSparks: () => {}, emitSnowPuff: () => {}, emitStarBurst: () => {} };
     }
 
     let { width, height } = resizeCanvasToElement(canvas, ctx, null);
@@ -317,6 +335,7 @@
     }));
 
     let miracleSparks = [];
+    let snowPuffs = [];
     let lightFlares = [];
 
     const SPARK_PALETTE = [
@@ -326,6 +345,54 @@
       '245, 239, 227', // Ivory sparkle (#F5EFE3)
       '181, 55, 61',   // Subtle crimson ember (#B5373D)
     ];
+
+    function emitSnowPuff(originX, originY) {
+      if (prefersReducedMotion) return;
+      for (let i = 0; i < 16; i += 1) {
+        const angle = -Math.PI + Math.random() * Math.PI * 2;
+        const speed = 0.65 + Math.random() * 1.45;
+        snowPuffs.push({
+          x: originX + (Math.random() - 0.5) * 34,
+          y: originY + (Math.random() - 0.5) * 26,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed * 0.7 - 0.35,
+          r: 1.8 + Math.random() * 2.4,
+          alpha: 0.88,
+          fade: 0.015 + Math.random() * 0.01,
+          gravity: 0.032,
+          drag: 0.975,
+        });
+      }
+    }
+
+    function emitStarBurst(originX, originY) {
+      lightFlares.push({
+        x: originX,
+        y: originY,
+        r: 10,
+        maxR: Math.min(width, height) * 0.19,
+        alpha: 0.72,
+      });
+      const count = prefersReducedMotion ? 10 : 28;
+      for (let i = 0; i < count; i += 1) {
+        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.1 + Math.random() * 2.9;
+        miracleSparks.push({
+          x: originX + (Math.random() - 0.5) * 8,
+          y: originY + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 1.5 + Math.random() * 2.4,
+          rgb: SPARK_PALETTE[i % 4],
+          alpha: 0.98,
+          fade: 0.014 + Math.random() * 0.01,
+          gravity: 0.012,
+          drag: 0.968,
+          swirl: (Math.random() - 0.5) * 0.08,
+          isStar: i % 2 === 0,
+        });
+      }
+    }
 
     function emitHoverSparks(originX, originY) {
       if (prefersReducedMotion) return;
@@ -411,6 +478,28 @@
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // 1b. Powdery soft snow puffs (Snowman interaction)
+      if (snowPuffs.length) {
+        const nextPuffs = [];
+        for (let i = 0; i < snowPuffs.length; i += 1) {
+          const sp = snowPuffs[i];
+          sp.vy += sp.gravity;
+          sp.vx *= sp.drag;
+          sp.vy *= sp.drag;
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.alpha -= sp.fade;
+          if (sp.alpha > 0.02) {
+            nextPuffs.push(sp);
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(245, 248, 255, ${sp.alpha.toFixed(3)})`;
+            ctx.fill();
+          }
+        }
+        snowPuffs = nextPuffs;
       }
 
       // 2. Ambient warm golden miracle motes (additive glow)
@@ -512,7 +601,7 @@
     });
 
     window.requestAnimationFrame(renderFX);
-    return { burstMiracle, emitHoverSparks };
+    return { burstMiracle, emitHoverSparks, emitSnowPuff, emitStarBurst };
   }
 
   // --- 4. Gentle Camera Drift & Multi-Layer Damped Parallax ---
@@ -739,6 +828,36 @@
 
     const musicBox = window.MusicBox;
     let userInteractedWithMusic = false;
+    let cabinPeekCtrl = null;
+    let wishingStarsCtrl = null;
+
+    const elfChoir =
+      window.ElfChoir &&
+      window.ElfChoir.init({
+        container: document.getElementById('elf-choir'),
+        canvas: document.getElementById('elf-choir-canvas'),
+        reducedMotion: prefersReducedMotion,
+        onNote: (note, index, total) => playSfx('playChoirBell', note, index, total),
+        onCelebrate: () => playSfx('playChoirFinaleChord'),
+      });
+
+    function syncElfChoirActive() {
+      if (!elfChoir) return;
+      const welcomeClosed = !welcomeOverlay || welcomeOverlay.classList.contains('hidden');
+      const bgmPlaying = Boolean(
+        musicBox && typeof musicBox.isPlaying === 'function' && musicBox.isPlaying(),
+      );
+      elfChoir.setActive(welcomeClosed && !bgmPlaying);
+    }
+
+    function syncElfChoirSuppressed() {
+      if (!elfChoir) return;
+      const suppressed =
+        Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
+        Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()) ||
+        Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen());
+      elfChoir.setSuppressed(suppressed);
+    }
 
     async function handleEnterWithMusic() {
       userInteractedWithMusic = true;
@@ -755,6 +874,7 @@
         const playing = typeof musicBox.isPlaying === 'function' ? musicBox.isPlaying() : true;
         syncMusicButton(playing);
       }
+      syncElfChoirActive();
     }
 
     function handleEnterQuietly(event) {
@@ -764,9 +884,15 @@
       if (musicBox && typeof musicBox.pause === 'function') {
         musicBox.pause();
       }
+      if (musicBox && typeof musicBox.unlockAudio === 'function') {
+        musicBox.unlockAudio();
+      }
       syncMusicButton(false);
       hideWelcomeOverlay();
       playCinematicEntrance(treeLights);
+      window.setTimeout(() => {
+        syncElfChoirActive();
+      }, prefersReducedMotion ? 50 : 380);
     }
 
     if (startPartyBtn) {
@@ -801,17 +927,13 @@
                 : false;
           userToggledMute = !resolvedPlaying;
           syncMusicButton(resolvedPlaying);
-          if (!resolvedPlaying) {
-            if (musicBox && typeof musicBox.stopHearthAmbience === 'function') {
-              musicBox.stopHearthAmbience();
-            }
-          } else if (cabinPeekCtrl && cabinPeekCtrl.isOpen()) {
-            if (musicBox && typeof musicBox.startHearthAmbience === 'function') {
-              musicBox.startHearthAmbience();
-            }
+          if (!resolvedPlaying && musicBox && typeof musicBox.unlockAudio === 'function') {
+            musicBox.unlockAudio();
           }
+          syncElfChoirActive();
         } catch (_) {
           syncMusicButton(false);
+          syncElfChoirActive();
         }
       });
     }
@@ -880,6 +1002,7 @@
         copyToast.classList.add('hidden');
       }
       giftModal.classList.remove('hidden');
+      syncElfChoirSuppressed();
 
       if (!prefersReducedMotion && window.gsap) {
         window.gsap.fromTo(
@@ -1150,7 +1273,7 @@
     }
 
     function playSfx(fn, ...args) {
-      if (!musicBox || userToggledMute || typeof musicBox[fn] !== 'function') return;
+      if (!musicBox || typeof musicBox[fn] !== 'function') return;
       try {
         musicBox[fn](...args);
       } catch (_) {
@@ -1170,6 +1293,7 @@
         Promise.resolve(musicBox.start())
           .then(() => {
             syncMusicButton(musicBox.isPlaying());
+            syncElfChoirActive();
           })
           .catch(() => {});
       }
@@ -1282,6 +1406,7 @@
     function closeGiftModal() {
       if (!giftModal || giftModal.classList.contains('hidden')) return;
       giftModal.classList.add('hidden');
+      syncElfChoirSuppressed();
       if (copyToastTimerId) {
         window.clearTimeout(copyToastTimerId);
         copyToastTimerId = null;
@@ -1584,7 +1709,14 @@
       if (santa) santa.relayout();
     });
 
-    // Sky Ambience: Santa sleigh & reindeer flyby (activates when SKY_ART.sleigh is present)
+    // Sky Ambience: Aurora Borealis + Santa sleigh & reindeer flyby
+    if (window.SkyAmbience && typeof window.SkyAmbience.createAurora === 'function') {
+      window.SkyAmbience.createAurora({
+        canvas: document.getElementById('aurora-canvas'),
+        reducedMotion: prefersReducedMotion,
+      });
+    }
+
     const sky =
       window.SkyAmbience && window.SKY_ART && window.SKY_ART.sleigh
         ? window.SkyAmbience.createSleighFlyby({
@@ -1595,6 +1727,127 @@
             reducedMotion: prefersReducedMotion,
           })
         : null;
+
+    // Secret Easter Egg #1: Bethlehem Star light wave down the Christmas tree
+    const treeStarTrigger = document.getElementById('tree-star-trigger');
+    let starBlessTimer = null;
+    function triggerStarBlessing() {
+      maybeStartMusicOnFirstGift();
+      treeLights.triggerStarWave();
+      playSfx('playStarWaveChime');
+      if (heroTreeWrap) {
+        heroTreeWrap.classList.remove('is-star-blessed');
+        void heroTreeWrap.offsetWidth;
+        heroTreeWrap.classList.add('is-star-blessed');
+        if (starBlessTimer) window.clearTimeout(starBlessTimer);
+        starBlessTimer = window.setTimeout(() => {
+          heroTreeWrap.classList.remove('is-star-blessed');
+        }, 1600);
+      }
+      if (treeStarTrigger) {
+        const r = treeStarTrigger.getBoundingClientRect();
+        frontFX.emitStarBurst(r.left + r.width / 2, r.top + r.height / 2);
+      }
+    }
+    if (treeStarTrigger) {
+      treeStarTrigger.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        triggerStarBlessing();
+      });
+    }
+
+    // Secret Easter Egg #2: Touch the Full Moon to summon Santa's Sleigh & Shooting Star
+    const moonWrap = document.getElementById('sky-moon');
+    const moonTrigger = document.getElementById('moon-trigger');
+    let moonSummonTimer = null;
+    function summonMoonSleigh() {
+      maybeStartMusicOnFirstGift();
+      playSfx('playSleighBells');
+      if (sky) {
+        sky.flyNow({ force: true });
+        if (typeof sky.triggerShootingStar === 'function') sky.triggerShootingStar();
+      }
+      if (moonWrap) {
+        moonWrap.classList.remove('is-summoning');
+        void moonWrap.offsetWidth;
+        moonWrap.classList.add('is-summoning');
+        if (moonSummonTimer) window.clearTimeout(moonSummonTimer);
+        moonSummonTimer = window.setTimeout(() => {
+          moonWrap.classList.remove('is-summoning');
+        }, 1400);
+        const mr = moonWrap.getBoundingClientRect();
+        frontFX.emitHoverSparks(mr.left + mr.width / 2, mr.top + mr.height / 2);
+      }
+    }
+    if (moonTrigger) {
+      moonTrigger.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        summonMoonSleigh();
+      });
+    }
+
+    // Secret Easter Egg #3: Interactive Magical Snowman (full-screen snowflake fireworks)
+    const snowmanTrigger = document.getElementById('snowman-trigger');
+    const snowdriftWarmSpill = document.querySelector('.snowdrift-warm-spill');
+    let landscapeGlowTimer = null;
+    const snowmanCtrl =
+      window.SnowmanController &&
+      snowmanTrigger &&
+      window.SnowmanController.init({
+        triggerEl: snowmanTrigger,
+        imgEl: snowmanTrigger.querySelector('.prop-art-img'),
+        rigCanvas: document.getElementById('snowman-rig-canvas'),
+        fxCanvas: document.getElementById('snowman-fx-canvas'),
+        treeWrapEl: heroTreeWrap,
+        reducedMotion: prefersReducedMotion,
+        isBusy: () =>
+          Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
+          Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()) ||
+          Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen()),
+        onInteract: maybeStartMusicOnFirstGift,
+        onPackSound: () => playSfx('playSnowballPack'),
+        onThrowSound: () => playSfx('playSnowballWhoosh'),
+        onBurst: () => {
+          treeLights.sparkle();
+          playSfx('playSnowmanBurstBell');
+          if (snowdriftWarmSpill) {
+            snowdriftWarmSpill.classList.add('is-fireworks-glow');
+            if (landscapeGlowTimer) window.clearTimeout(landscapeGlowTimer);
+            landscapeGlowTimer = window.setTimeout(() => {
+              snowdriftWarmSpill.classList.remove('is-fireworks-glow');
+              landscapeGlowTimer = null;
+            }, 1600);
+          }
+        },
+        onFireworkTwinkle: (pan, idx) => playSfx('playFireworkTwinkle', pan, idx),
+      });
+
+    // Secret Easter Egg #4: North Pole Wishing Postbox -> Sky Wishing Stars
+    const wishModalEl = document.getElementById('wish-modal');
+    wishingStarsCtrl =
+      window.WishingStars &&
+      window.WishingStars.init({
+        triggerEl: document.getElementById('postbox-trigger'),
+        modalEl: wishModalEl,
+        starsLayerEl: document.getElementById('wishing-stars-layer'),
+        moonEl: moonWrap,
+        toastEl: document.getElementById('wish-toast'),
+        frontFX,
+        playSfx,
+        onInteract: maybeStartMusicOnFirstGift,
+        reducedMotion: prefersReducedMotion,
+        isBusy: () =>
+          deliveryActive ||
+          Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
+          Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()),
+      });
+
+    if (wishModalEl && typeof window.MutationObserver === 'function') {
+      new window.MutationObserver(syncElfChoirSuppressed).observe(wishModalEl, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
 
     entranceHooks.push(() => {
       if (sky) sky.schedule(3600);
@@ -1607,11 +1860,13 @@
       resizeRaf = window.requestAnimationFrame(() => {
         layoutDepth();
         if (santa) santa.relayout();
+        if (elfChoir) elfChoir.relayout();
+        if (snowmanCtrl) snowmanCtrl.relayout();
       });
     });
 
     // Cozy Cabin Storytelling Interaction -> Camera Zoom to Window & Cozy Interior Peek
-    const cabinPeekCtrl =
+    cabinPeekCtrl =
       window.CabinPeek &&
       window.CabinPeek.init({
         cabinTrigger: document.getElementById('cabin-trigger'),
@@ -1620,8 +1875,12 @@
         peekSection: document.getElementById('cabin-peek'),
         returnBtn: document.getElementById('cabin-return-btn'),
         reducedMotion: prefersReducedMotion,
-        isBusy: () => deliveryActive || Boolean(giftModal && !giftModal.classList.contains('hidden')),
+        isBusy: () =>
+          deliveryActive ||
+          Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
+          Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen()),
         onEnter: () => {
+          syncElfChoirSuppressed();
           maybeStartMusicOnFirstGift();
           playSfx('playPickupSparkle');
           playSfx('startHearthAmbience');
@@ -1631,6 +1890,7 @@
             musicBox.stopHearthAmbience();
           }
           playSfx('playHoverTine', 3);
+          syncElfChoirSuppressed();
         },
       });
 
@@ -1651,6 +1911,15 @@
       isPeekingCabin: () => (cabinPeekCtrl ? cabinPeekCtrl.isOpen() : false),
       openCabinPeek: () => cabinPeekCtrl && cabinPeekCtrl.open(),
       closeCabinPeek: () => cabinPeekCtrl && cabinPeekCtrl.close(),
+      triggerStarWave: triggerStarBlessing,
+      summonMoonSleigh,
+      wishCount: () => (wishingStarsCtrl ? wishingStarsCtrl.count() : 0),
+      elfChoirState: () => (elfChoir ? elfChoir.getState() : null),
+      elfChoirSlots: () => (elfChoir ? elfChoir.getSlots() : []),
+      snowmanState: () => (snowmanCtrl ? snowmanCtrl.getState() : null),
+      snowmanPhase: () => (snowmanCtrl ? snowmanCtrl.getPhase() : null),
+      snowmanFxMetrics: () => (snowmanCtrl ? snowmanCtrl.getFxMetrics() : null),
+      triggerSnowman: () => snowmanCtrl && snowmanCtrl.trigger(),
     };
 
     // Letter Actions
@@ -1679,7 +1948,9 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if (giftModal && !giftModal.classList.contains('hidden')) {
+        if (wishingStarsCtrl && wishingStarsCtrl.isOpen()) {
+          wishingStarsCtrl.close();
+        } else if (giftModal && !giftModal.classList.contains('hidden')) {
           closeGiftModal();
         } else if (cabinPeekCtrl && cabinPeekCtrl.isOpen()) {
           cabinPeekCtrl.close();
@@ -1696,19 +1967,23 @@
             hideWelcomeOverlay();
             syncMusicButton(true);
             playCinematicEntrance(treeLights);
+            syncElfChoirActive();
           } else {
             showWelcomeOverlay();
             syncMusicButton(false);
+            syncElfChoirActive();
           }
         })
         .catch(() => {
           if (userInteractedWithMusic) return;
           showWelcomeOverlay();
           syncMusicButton(false);
+          syncElfChoirActive();
         });
     } else {
       syncMusicButton(false);
       playCinematicEntrance(treeLights);
+      syncElfChoirActive();
     }
   });
 })();
