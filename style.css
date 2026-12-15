@@ -726,7 +726,139 @@ body.is-finale .masthead-subtitle {
 .clearing-stage {
   position: absolute;
   inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.star-gazing-veil {
+  position: absolute;
+  inset: -4%;
   z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 48% 58% at 50% 64%,
+    rgba(4, 10, 20, 0) 0%,
+    rgba(4, 10, 20, 0.24) 44%,
+    rgba(3, 8, 16, 0.68) 76%,
+    rgba(2, 6, 14, 0.78) 100%
+  );
+  transition: opacity 850ms var(--ease-gentle);
+}
+
+.star-gazing-veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 44% 54% at 50% 62%,
+    rgba(2, 5, 12, 0.06) 0%,
+    rgba(2, 6, 14, 0.56) 46%,
+    rgba(1, 4, 10, 0.90) 76%,
+    rgba(1, 3, 8, 0.96) 100%
+  );
+  transition: opacity 900ms var(--ease-gentle);
+}
+
+body.is-star-gazing .star-gazing-veil {
+  opacity: 1;
+}
+
+body.is-star-gazing-deep .star-gazing-veil::after {
+  opacity: 1;
+}
+
+.postcard-masthead {
+  transition: opacity 800ms var(--ease-gentle);
+}
+
+body.is-star-gazing .postcard-masthead {
+  opacity: 0.22;
+}
+
+body.is-star-gazing-deep .postcard-masthead {
+  opacity: 0.08;
+}
+
+.snowdrift-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  filter: brightness(0.96);
+  transition: filter 850ms var(--ease-gentle);
+}
+
+body.is-star-gazing .snowdrift-img {
+  filter: brightness(0.56);
+}
+
+body.is-star-gazing-deep .snowdrift-img {
+  filter: brightness(0.32);
+}
+
+.postbox-prop,
+.lantern-prop,
+.fg-bough,
+.layer-cabin,
+.layer-sky {
+  transition: filter 850ms var(--ease-gentle), opacity 850ms var(--ease-gentle);
+}
+
+body.is-star-gazing .postbox-prop,
+body.is-star-gazing .lantern-prop,
+body.is-star-gazing .fg-bough {
+  filter: brightness(0.45);
+}
+
+body.is-star-gazing-deep .postbox-prop,
+body.is-star-gazing-deep .lantern-prop,
+body.is-star-gazing-deep .fg-bough {
+  filter: brightness(0.24);
+}
+
+body.is-star-gazing-deep .layer-cabin,
+body.is-star-gazing-deep .layer-sky {
+  filter: brightness(0.55);
+}
+
+body.is-star-gazing .tree-back-aura {
+  background: radial-gradient(
+    ellipse closest-side at 50% 52%,
+    rgba(247, 223, 176, 0.38) 0%,
+    rgba(182, 224, 255, 0.16) 44%,
+    rgba(7, 19, 34, 0) 100%
+  );
+}
+
+body.is-star-gazing-deep .tree-back-aura {
+  background: radial-gradient(
+    ellipse closest-side at 50% 52%,
+    rgba(255, 232, 182, 0.52) 0%,
+    rgba(196, 232, 255, 0.22) 44%,
+    rgba(7, 19, 34, 0) 100%
+  );
+}
+
+body.is-star-gazing .snowdrift-warm-spill {
+  filter: brightness(1.38) saturate(1.24);
+  transform: translateX(-50%) scale(1.08, 1.05);
+}
+
+body.is-star-gazing-deep .snowdrift-warm-spill {
+  filter: brightness(1.62) saturate(1.36);
+  transform: translateX(-50%) scale(1.14, 1.09);
+}
+
+body.is-star-gazing .gift-box,
+body.is-star-gazing .tree-hanging-card,
+body.is-star-gazing .snowman-prop,
+body.is-star-gazing .postbox-prop,
+body.is-star-gazing .cabin-trigger,
+body.is-star-gazing .moon-trigger {
   pointer-events: none;
 }
 
@@ -738,29 +870,22 @@ body.is-finale .masthead-subtitle {
   height: clamp(175px, 28vh, 315px);
   z-index: 1;
   pointer-events: none;
-}
-
-.snowdrift-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-  filter: brightness(0.96);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 32%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 32%, #000 100%);
 }
 
 .snowdrift-warm-spill {
   position: absolute;
   left: 50%;
-  top: 6%;
-  width: min(74vw, 760px);
-  height: 75%;
+  top: -8%;
+  width: min(86vw, 920px);
+  height: 98%;
   transform: translateX(-50%);
   background: radial-gradient(
-    ellipse at 50% 35%,
+    ellipse closest-side at 50% 50%,
     rgba(231, 189, 115, 0.34) 0%,
     rgba(231, 189, 115, 0.12) 48%,
-    rgba(231, 189, 115, 0) 78%
+    rgba(231, 189, 115, 0) 100%
   );
   mix-blend-mode: soft-light;
   transition: opacity 900ms var(--ease-gentle), filter 900ms var(--ease-gentle), transform 1100ms var(--ease-gentle);
@@ -802,12 +927,12 @@ body.is-finale .masthead-subtitle {
 
 .tree-back-aura {
   position: absolute;
-  inset: 6% -14% 4% -14%;
+  inset: -14% -46% -12% -46%;
   background: radial-gradient(
-    ellipse at 50% 54%,
-    rgba(231, 189, 115, 0.28) 0%,
-    rgba(231, 189, 115, 0.1) 46%,
-    rgba(7, 19, 34, 0) 74%
+    ellipse closest-side at 50% 52%,
+    rgba(231, 189, 115, 0.26) 0%,
+    rgba(231, 189, 115, 0.09) 46%,
+    rgba(7, 19, 34, 0) 100%
   );
   z-index: 0;
   pointer-events: none;
@@ -838,13 +963,14 @@ body.is-finale .masthead-subtitle {
   display: block;
   z-index: 2;
   filter: drop-shadow(0 14px 28px rgba(4, 11, 20, 0.56));
+  transition: filter 850ms var(--ease-gentle);
 }
 
 .tree-lights-canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -16% -18% -10% -18%;
+  width: 136%;
+  height: 126%;
   z-index: 3;
   pointer-events: none;
   mix-blend-mode: screen;
@@ -2732,7 +2858,7 @@ body.is-zooming-cabin .cabin-window-glow {
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   padding: 0;
-  background: radial-gradient(circle, rgba(247, 223, 176, 0.24) 0%, transparent 66%);
+  background: radial-gradient(circle closest-side, rgba(247, 223, 176, 0.24) 0%, rgba(247, 223, 176, 0.06) 58%, transparent 100%);
   border: none;
   border-radius: 50%;
   cursor: pointer;
@@ -2750,12 +2876,21 @@ body.is-zooming-cabin .cabin-window-glow {
   outline: none;
 }
 
-.hero-tree-wrap.is-star-blessed .hero-tree-img {
+.hero-tree-wrap.is-star-blessed .hero-tree-img,
+body.is-star-gazing-deep .hero-tree-img {
   filter:
-    brightness(1.12)
-    drop-shadow(0 14px 28px rgba(4, 11, 20, 0.56))
+    brightness(1.10)
+    drop-shadow(0 14px 28px rgba(4, 11, 20, 0.65))
     drop-shadow(0 0 26px rgba(247, 223, 176, 0.34));
   transition: filter 420ms var(--ease-gentle);
+}
+
+body.is-star-gazing .tree-star-trigger {
+  opacity: 0.72;
+}
+
+body.is-star-gazing-deep .tree-star-trigger {
+  opacity: 0.92;
 }
 
 /* Soft Curved Snow Footpath & 2 Wooden Lantern Posts Leading to Cabin Steps */
@@ -2948,10 +3083,12 @@ body.is-zooming-cabin .cabin-window-glow {
   --el-w: calc(var(--el-h) * 0.8077);
   left: calc(50% + var(--tree-h) * -0.78 - var(--el-w) / 2);
   bottom: calc(var(--ground-y) + var(--tree-h) * 0.088);
+  will-change: transform;
+  transition: filter 300ms var(--ease-gentle);
 }
 
-.snowman-prop:hover,
-.snowman-prop:focus-visible {
+.snowman-prop:not(.is-gazing):hover,
+.snowman-prop:not(.is-gazing):focus-visible {
   transform: none;
 }
 
@@ -3519,4 +3656,51 @@ body.is-peeking-cabin .wish-toast {
   .pathway-post-lantern-wrap {
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   Star Gazing Mode: Reindeer, 5-Elf Gaze Group & Click-to-Exit Layer
+   ========================================================================== */
+.reindeer-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.reindeer-actor.hidden {
+  display: none;
+}
+
+.reindeer-canvas {
+  display: block;
+  pointer-events: none;
+}
+
+.gaze-elves-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gaze-elves-canvas--back {
+  z-index: 2;
+}
+
+.gaze-elves-canvas--front {
+  z-index: 4;
+}
+
+.star-gazing-exit-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+body.is-star-gazing .star-gazing-exit-layer {
+  pointer-events: none;
 }

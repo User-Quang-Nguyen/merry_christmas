@@ -147,17 +147,69 @@
       return { triggerCascade: () => {}, sparkle: () => {} };
     }
 
-    let { width, height } = resizeCanvasToElement(canvas, ctx, treeWrapEl);
+    let width = 1;
+    let height = 1;
+    let treeW = 1;
+    let treeH = 1;
+    let padX = 0;
+    let padY = 0;
+
+    function syncTreeCanvasMetrics() {
+      ({ width, height } = resizeCanvasToElement(canvas, ctx, canvas));
+      const treeRect = treeWrapEl.getBoundingClientRect();
+      const canvasRect = canvas.getBoundingClientRect();
+      if (treeRect.width > 0 && treeRect.height > 0 && canvasRect.width > 0) {
+        treeW = treeRect.width;
+        treeH = treeRect.height;
+        padX = treeRect.left - canvasRect.left;
+        padY = treeRect.top - canvasRect.top;
+      } else {
+        treeW = width / 1.36;
+        treeH = height / 1.26;
+        padX = width * (18 / 136);
+        padY = height * (16 / 126);
+      }
+    }
+
+    syncTreeCanvasMetrics();
     let cascadeProgress = prefersReducedMotion ? 1.2 : 0.18;
     let cascading = false;
     let cascadeStartMs = 0;
     const CASCADE_DURATION_MS = 2150;
+
+    const JEWEL_PALETTE = [
+      { core: [255, 215, 220], mid: [228, 62, 82] },   // Ruby red
+      { core: [218, 255, 232], mid: [56, 196, 128] },  // Emerald green
+      { core: [222, 244, 255], mid: [74, 168, 242] },  // Ice sapphire blue
+      { core: [255, 246, 206], mid: [242, 186, 82] },  // Warm amber gold
+      { core: [250, 224, 255], mid: [196, 118, 228] }, // Soft lavender rose
+    ];
+
+    let multicolorTarget = 0;
+    let multicolorMix = 0;
+    let brightBoostTarget = 0;
+    let brightBoostMix = 0;
+    function setMulticolor(enabled) {
+      multicolorTarget = enabled ? 1 : 0;
+      if (prefersReducedMotion) {
+        multicolorMix = multicolorTarget;
+        renderLights(performance.now());
+      }
+    }
+    function setBrightBoost(enabled) {
+      brightBoostTarget = enabled ? 1 : 0;
+      if (prefersReducedMotion) {
+        brightBoostMix = brightBoostTarget;
+        renderLights(performance.now());
+      }
+    }
 
     const bulbs = TREE_BULB_COORDS.map(([nx, ny, weight], idx) => ({
       nx,
       ny,
       weight,
       isStar: idx === TREE_BULB_COORDS.length - 1,
+      jewel: JEWEL_PALETTE[idx % JEWEL_PALETTE.length],
       order: idx / Math.max(1, TREE_BULB_COORDS.length - 1),
       phase: Math.random() * Math.PI * 2,
       speed: 0.022 + Math.random() * 0.028,
@@ -216,31 +268,45 @@
         }
       }
 
+      if (!prefersReducedMotion) {
+        const diff = multicolorTarget - multicolorMix;
+        if (Math.abs(diff) < 0.004) multicolorMix = multicolorTarget;
+        else multicolorMix += diff * 0.045;
+
+        const bDiff = brightBoostTarget - brightBoostMix;
+        if (Math.abs(bDiff) < 0.004) brightBoostMix = brightBoostTarget;
+        else brightBoostMix += bDiff * 0.045;
+      }
+
       ctx.clearRect(0, 0, width, height);
       ctx.globalCompositeOperation = 'lighter';
 
-      const baseScale = Math.min(width, height) / 520;
+      const baseScale = Math.min(treeW, treeH) / 520;
 
       for (let i = 0; i < bulbs.length; i += 1) {
         const b = bulbs[i];
         const activation = Math.max(0, Math.min(1, (cascadeProgress - b.order * 0.92) / 0.18));
         if (activation <= 0.01) continue;
 
-        const x = b.nx * width;
-        const y = b.ny * height;
-        const shimmer = prefersReducedMotion
+        const x = padX + b.nx * treeW;
+        const y = padY + b.ny * treeH;
+        const baseShimmer = prefersReducedMotion
           ? 0.88
           : 0.72 + 0.28 * Math.sin(tick * b.speed + b.phase);
+        const jewelShimmer = prefersReducedMotion
+          ? 0.94
+          : 0.68 + 0.34 * Math.sin(tick * b.speed * 1.45 + b.phase);
+        const shimmer = baseShimmer + (jewelShimmer - baseShimmer) * multicolorMix;
 
         const boost = sparkleBoost(nowMs, b.order);
-        const alpha = Math.min(1.35, activation * shimmer * (1 + boost * 0.75));
+        const alpha = Math.min(1.9, activation * shimmer * (1 + boost * 0.75 + multicolorMix * 0.18 + brightBoostMix * 0.62));
 
         if (b.isStar) {
           // Radiant Bethlehem Star Bloom + Subtle Cross Diffraction Rays
-          const haloR = 46 * baseScale;
+          const haloR = (46 + 10 * multicolorMix + 24 * brightBoostMix) * baseScale;
           const starGrad = ctx.createRadialGradient(x, y, 0, x, y, haloR);
-          starGrad.addColorStop(0, `rgba(255, 250, 226, ${0.72 * alpha})`);
-          starGrad.addColorStop(0.28, `rgba(231, 189, 115, ${0.42 * alpha})`);
+          starGrad.addColorStop(0, `rgba(255, 250, 226, ${Math.min(1, (0.72 + 0.24 * brightBoostMix) * alpha)})`);
+          starGrad.addColorStop(0.28, `rgba(231, 189, 115, ${Math.min(1, (0.42 + 0.24 * brightBoostMix) * alpha)})`);
           starGrad.addColorStop(1, 'rgba(231, 189, 115, 0)');
           ctx.fillStyle = starGrad;
           ctx.beginPath();
@@ -250,9 +316,9 @@
           // Fine cross rays
           ctx.save();
           ctx.translate(x, y);
-          ctx.strokeStyle = `rgba(255, 246, 212, ${0.42 * alpha})`;
-          ctx.lineWidth = Math.max(1, 1.3 * baseScale);
-          const rayLen = 32 * baseScale * (0.92 + 0.08 * shimmer);
+          ctx.strokeStyle = `rgba(255, 246, 212, ${Math.min(1, (0.42 + 0.32 * brightBoostMix) * alpha)})`;
+          ctx.lineWidth = Math.max(1, (1.3 + 0.45 * brightBoostMix) * baseScale);
+          const rayLen = (32 + 6 * multicolorMix + 18 * brightBoostMix) * baseScale * (0.92 + 0.08 * shimmer);
           ctx.beginPath();
           ctx.moveTo(-rayLen, 0);
           ctx.lineTo(rayLen, 0);
@@ -261,16 +327,33 @@
           ctx.stroke();
           ctx.restore();
         } else {
-          // Warm tungsten fairy bulb bloom
-          const r = (13.5 * b.weight) * baseScale;
+          // Warm tungsten fairy bulb bloom -> storybook jewel-tone multicolor
+          const r = ((13.5 + 3.3 * multicolorMix + 6.2 * brightBoostMix) * b.weight) * baseScale;
+          const cr = Math.round(255 + (b.jewel.core[0] - 255) * multicolorMix);
+          const cg = Math.round(248 + (b.jewel.core[1] - 248) * multicolorMix);
+          const cb = Math.round(218 + (b.jewel.core[2] - 218) * multicolorMix);
+          const mr = Math.round(231 + (b.jewel.mid[0] - 231) * multicolorMix);
+          const mg = Math.round(189 + (b.jewel.mid[1] - 189) * multicolorMix);
+          const mb = Math.round(115 + (b.jewel.mid[2] - 115) * multicolorMix);
+          const coreA = Math.min(1, (0.66 + 0.16 * multicolorMix + 0.24 * brightBoostMix) * alpha);
+          const midA = Math.min(1, (0.34 + 0.24 * multicolorMix + 0.30 * brightBoostMix) * alpha);
+
           const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-          grad.addColorStop(0, `rgba(255, 248, 218, ${0.66 * alpha})`);
-          grad.addColorStop(0.32, `rgba(231, 189, 115, ${0.34 * alpha})`);
-          grad.addColorStop(1, 'rgba(231, 189, 115, 0)');
+          grad.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${coreA})`);
+          grad.addColorStop(0.34, `rgba(${mr}, ${mg}, ${mb}, ${midA})`);
+          grad.addColorStop(1, `rgba(${mr}, ${mg}, ${mb}, 0)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
           ctx.fill();
+
+          if (brightBoostMix > 0.02) {
+            const pinA = Math.min(1, 0.55 * brightBoostMix * shimmer * activation);
+            ctx.fillStyle = `rgba(255, 253, 245, ${pinA})`;
+            ctx.beginPath();
+            ctx.arc(x, y, Math.max(1.2, r * 0.28), 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
 
@@ -280,7 +363,7 @@
     }
 
     window.addEventListener('resize', () => {
-      ({ width, height } = resizeCanvasToElement(canvas, ctx, treeWrapEl));
+      syncTreeCanvasMetrics();
       if (prefersReducedMotion) renderLights(performance.now());
     });
 
@@ -288,12 +371,12 @@
     const treeImg = document.getElementById('hero-tree-img');
     if (treeImg && !treeImg.complete) {
       treeImg.addEventListener('load', () => {
-        ({ width, height } = resizeCanvasToElement(canvas, ctx, treeWrapEl));
+        syncTreeCanvasMetrics();
       });
     }
 
     window.requestAnimationFrame(renderLights);
-    return { triggerCascade, sparkle, triggerStarWave };
+    return { triggerCascade, sparkle, triggerStarWave, setMulticolor, setBrightBoost };
   }
 
   // --- 3. Foreground Atmosphere & Magical Golden Miracle Vortex (#confetti-canvas) ---
@@ -699,12 +782,6 @@
           { x: 28, y: -18, opacity: 0.55 },
           { x: 0, y: 0, opacity: 1, duration: 2.2 },
           0,
-        )
-        .fromTo(
-          '.postcard-masthead',
-          { opacity: 0, y: -14 },
-          { opacity: 1, y: 0, duration: 1.5 },
-          0.35,
         );
 
       const availableParcels = document.querySelectorAll('.gift-box:not(.is-delivered)');
@@ -830,6 +907,7 @@
     let userInteractedWithMusic = false;
     let cabinPeekCtrl = null;
     let wishingStarsCtrl = null;
+    let starGazingActive = false;
 
     const elfChoir =
       window.ElfChoir &&
@@ -853,6 +931,7 @@
     function syncElfChoirSuppressed() {
       if (!elfChoir) return;
       const suppressed =
+        starGazingActive ||
         Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
         Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()) ||
         Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen());
@@ -1438,7 +1517,7 @@
     let deliveryActive = false;
 
     async function deliverGift(box) {
-      if (deliveryActive) return;
+      if (deliveryActive || starGazingActive) return;
       if (getGiftState(box) !== GIFT_STATES.AVAILABLE) return;
       if (santa && !santa.isIdle()) return;
 
@@ -1664,7 +1743,7 @@
       });
 
       cardBtn.addEventListener('click', () => {
-        if (deliveryActive) return;
+        if (deliveryActive || starGazingActive) return;
         maybeStartMusicOnFirstGift();
         playSfx('playGiftOpenChime');
 
@@ -1709,14 +1788,7 @@
       if (santa) santa.relayout();
     });
 
-    // Sky Ambience: Aurora Borealis + Santa sleigh & reindeer flyby
-    if (window.SkyAmbience && typeof window.SkyAmbience.createAurora === 'function') {
-      window.SkyAmbience.createAurora({
-        canvas: document.getElementById('aurora-canvas'),
-        reducedMotion: prefersReducedMotion,
-      });
-    }
-
+    // Sky Ambience: Santa sleigh & reindeer flyby
     const sky =
       window.SkyAmbience && window.SKY_ART && window.SKY_ART.sleigh
         ? window.SkyAmbience.createSleighFlyby({
@@ -1728,13 +1800,42 @@
           })
         : null;
 
-    // Secret Easter Egg #1: Bethlehem Star light wave down the Christmas tree
+    // Secret Easter Egg #1: Bethlehem Star 3-Click Interactive Mode (Stage 1 -> Stage 2 -> Exit/Reset)
     const treeStarTrigger = document.getElementById('tree-star-trigger');
+    const parcelsClusterEl = document.querySelector('.parcels-cluster');
+    const DEFAULT_STAR_TITLE = treeStarTrigger ? (treeStarTrigger.getAttribute('title') || '') : '';
+
+    const reindeerCtrl =
+      window.ReindeerActor &&
+      parcelsClusterEl &&
+      window.ReindeerActor.init({
+        clusterEl: parcelsClusterEl,
+        actorEl: document.getElementById('reindeer-actor'),
+        canvas: document.getElementById('reindeer-canvas'),
+        art: window.REINDEER_ART || {},
+        reducedMotion: prefersReducedMotion,
+      });
+
+    const clearingStageEl = document.querySelector('.clearing-stage');
+    const gazeElvesCtrl =
+      window.ElfChoir &&
+      typeof window.ElfChoir.createGazeGroup === 'function' &&
+      parcelsClusterEl &&
+      window.ElfChoir.createGazeGroup({
+        stageEl: clearingStageEl,
+        clusterEl: parcelsClusterEl,
+        frontCanvas: document.getElementById('gaze-elves-canvas'),
+        backCanvas: document.getElementById('gaze-elves-back-canvas'),
+        reducedMotion: prefersReducedMotion,
+      });
+
     let starBlessTimer = null;
-    function triggerStarBlessing() {
-      maybeStartMusicOnFirstGift();
-      treeLights.triggerStarWave();
-      playSfx('playStarWaveChime');
+    let starGazingStage = 0; // 0 = idle, 1 = gazing, 2 = deep night + bright tree
+    let starGazingExiting = false;
+    let starGazingRunId = 0;
+    let starGazingWatchdog = 0;
+
+    function pulseStarBlessing() {
       if (heroTreeWrap) {
         heroTreeWrap.classList.remove('is-star-blessed');
         void heroTreeWrap.offsetWidth;
@@ -1749,10 +1850,154 @@
         frontFX.emitStarBurst(r.left + r.width / 2, r.top + r.height / 2);
       }
     }
+
+    function completeStarGazingReset(runId) {
+      if (runId !== starGazingRunId || !starGazingActive) return false;
+      if (starGazingWatchdog) {
+        window.clearTimeout(starGazingWatchdog);
+        starGazingWatchdog = 0;
+      }
+      starGazingActive = false;
+      starGazingStage = 0;
+      starGazingExiting = false;
+      document.body.classList.remove('is-star-gazing');
+      document.body.classList.remove('is-star-gazing-deep');
+
+      if (typeof treeLights.setBrightBoost === 'function') treeLights.setBrightBoost(false);
+      if (typeof treeLights.setMulticolor === 'function') treeLights.setMulticolor(false);
+      if (treeStarTrigger) treeStarTrigger.setAttribute('title', DEFAULT_STAR_TITLE);
+      playSfx('playStarGazingExit');
+      syncElfChoirSuppressed();
+      return true;
+    }
+
+    function enterStarGazing() {
+      if (starGazingActive || starGazingStage !== 0) return false;
+      if (
+        deliveryActive ||
+        (giftModal && !giftModal.classList.contains('hidden')) ||
+        (cabinPeekCtrl && cabinPeekCtrl.isOpen()) ||
+        (wishingStarsCtrl && wishingStarsCtrl.isOpen()) ||
+        (snowmanCtrl && snowmanCtrl.isBusy()) ||
+        (santa && !santa.isIdle())
+      ) {
+        return false;
+      }
+
+      const myRun = ++starGazingRunId;
+      starGazingActive = true;
+      starGazingStage = 1;
+      starGazingExiting = false;
+      document.body.classList.add('is-star-gazing');
+      syncElfChoirSuppressed();
+
+      if (typeof treeLights.setMulticolor === 'function') treeLights.setMulticolor(true);
+      if (typeof treeLights.setBrightBoost === 'function') treeLights.setBrightBoost(false);
+      if (treeStarTrigger) treeStarTrigger.setAttribute('title', 'Chạm thêm lần nữa để thắp cây thông rực rỡ hơn...');
+      treeLights.triggerStarWave();
+      playSfx('playStarWaveChime');
+      playSfx('playStarGazingEnter');
+      pulseStarBlessing();
+
+      const isMobile = window.innerWidth <= 768;
+      const runners = [];
+      if (santa && typeof santa.startGazeCycle === 'function') {
+        runners.push((done) =>
+          santa.startGazeCycle({
+            targetN: isMobile ? { u: 0.22, v: 0.945 } : { u: 0.25, v: 0.945 },
+            holdUntilExit: true,
+            onComplete: done,
+          }),
+        );
+      }
+      if (snowmanCtrl && typeof snowmanCtrl.startGazeCycle === 'function') {
+        runners.push((done) => snowmanCtrl.startGazeCycle({ holdUntilExit: true, onComplete: done }));
+      }
+      if (reindeerCtrl && typeof reindeerCtrl.startCycle === 'function') {
+        runners.push((done) => reindeerCtrl.startCycle({ holdUntilExit: true, onComplete: done }));
+      }
+      if (gazeElvesCtrl && typeof gazeElvesCtrl.startCycle === 'function') {
+        runners.push((done) => gazeElvesCtrl.startCycle({ holdUntilExit: true, onComplete: done }));
+      }
+
+      let pending = runners.length;
+      if (pending === 0) {
+        completeStarGazingReset(myRun);
+        return true;
+      }
+
+      const onActorDone = () => {
+        if (myRun !== starGazingRunId || !starGazingActive) return;
+        pending -= 1;
+        if (pending <= 0) {
+          completeStarGazingReset(myRun);
+        }
+      };
+
+      for (let i = 0; i < runners.length; i += 1) {
+        runners[i](onActorDone);
+      }
+      return true;
+    }
+
+    function deepenStarGazing() {
+      if (!starGazingActive || starGazingStage !== 1 || starGazingExiting) return false;
+      starGazingStage = 2;
+      document.body.classList.add('is-star-gazing-deep');
+
+      if (typeof treeLights.setBrightBoost === 'function') treeLights.setBrightBoost(true);
+      treeLights.triggerStarWave();
+      treeLights.sparkle();
+      playSfx('playStarWaveChime');
+      pulseStarBlessing();
+      if (treeStarTrigger) treeStarTrigger.setAttribute('title', 'Chạm vào ngôi sao một lần nữa để trở về...');
+      return true;
+    }
+
+    function exitStarGazing() {
+      if (!starGazingActive || starGazingExiting) return false;
+      const myRun = starGazingRunId;
+      starGazingExiting = true;
+      document.body.classList.remove('is-star-gazing-deep');
+      if (typeof treeLights.setBrightBoost === 'function') treeLights.setBrightBoost(false);
+
+      if (starGazingWatchdog) window.clearTimeout(starGazingWatchdog);
+      starGazingWatchdog = window.setTimeout(() => {
+        if (myRun === starGazingRunId && starGazingActive) {
+          completeStarGazingReset(myRun);
+        }
+      }, prefersReducedMotion ? 4000 : 12000);
+
+      if (santa && typeof santa.requestEarlyGazeExit === 'function') {
+        santa.requestEarlyGazeExit();
+      }
+      if (snowmanCtrl && typeof snowmanCtrl.requestEarlyGazeExit === 'function') {
+        snowmanCtrl.requestEarlyGazeExit();
+      }
+      if (reindeerCtrl && typeof reindeerCtrl.requestEarlyExit === 'function') {
+        reindeerCtrl.requestEarlyExit();
+      }
+      if (gazeElvesCtrl && typeof gazeElvesCtrl.requestEarlyExit === 'function') {
+        gazeElvesCtrl.requestEarlyExit();
+      }
+      return true;
+    }
+
+    function handleStarClick() {
+      if (starGazingStage === 0) return enterStarGazing();
+      if (starGazingStage === 1 && !starGazingExiting) return deepenStarGazing();
+      if (starGazingStage === 2 && !starGazingExiting) return exitStarGazing();
+      return false;
+    }
+
+    function toggleStarGazing() {
+      return starGazingActive ? exitStarGazing() : enterStarGazing();
+    }
+
     if (treeStarTrigger) {
       treeStarTrigger.addEventListener('click', (ev) => {
         ev.preventDefault();
-        triggerStarBlessing();
+        handleStarClick();
       });
     }
 
@@ -1761,6 +2006,7 @@
     const moonTrigger = document.getElementById('moon-trigger');
     let moonSummonTimer = null;
     function summonMoonSleigh() {
+      if (starGazingActive) return;
       maybeStartMusicOnFirstGift();
       playSfx('playSleighBells');
       if (sky) {
@@ -1801,6 +2047,7 @@
         treeWrapEl: heroTreeWrap,
         reducedMotion: prefersReducedMotion,
         isBusy: () =>
+          starGazingActive ||
           Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
           Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()) ||
           Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen()),
@@ -1837,6 +2084,7 @@
         onInteract: maybeStartMusicOnFirstGift,
         reducedMotion: prefersReducedMotion,
         isBusy: () =>
+          starGazingActive ||
           deliveryActive ||
           Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
           Boolean(cabinPeekCtrl && cabinPeekCtrl.isOpen()),
@@ -1862,6 +2110,8 @@
         if (santa) santa.relayout();
         if (elfChoir) elfChoir.relayout();
         if (snowmanCtrl) snowmanCtrl.relayout();
+        if (reindeerCtrl) reindeerCtrl.relayout();
+        if (gazeElvesCtrl) gazeElvesCtrl.relayout();
       });
     });
 
@@ -1876,6 +2126,7 @@
         returnBtn: document.getElementById('cabin-return-btn'),
         reducedMotion: prefersReducedMotion,
         isBusy: () =>
+          starGazingActive ||
           deliveryActive ||
           Boolean(giftModal && !giftModal.classList.contains('hidden')) ||
           Boolean(wishingStarsCtrl && wishingStarsCtrl.isOpen()),
@@ -1911,7 +2162,23 @@
       isPeekingCabin: () => (cabinPeekCtrl ? cabinPeekCtrl.isOpen() : false),
       openCabinPeek: () => cabinPeekCtrl && cabinPeekCtrl.open(),
       closeCabinPeek: () => cabinPeekCtrl && cabinPeekCtrl.close(),
-      triggerStarWave: triggerStarBlessing,
+      triggerStarWave: handleStarClick,
+      advanceStarGazing: handleStarClick,
+      exitStarGazing,
+      starGazingStage: () => starGazingStage,
+      isStarGazing: () => starGazingActive,
+      starGazingExiting: () => starGazingExiting,
+      toggleStarGazing,
+      reindeerState: () => (reindeerCtrl ? reindeerCtrl.getState() : null),
+      gazeElvesState: () => (gazeElvesCtrl ? gazeElvesCtrl.getState() : null),
+      characterPhases: () => ({
+        santa: santa && typeof santa.getGazePhase === 'function' ? santa.getGazePhase() : null,
+        snowman: snowmanCtrl && typeof snowmanCtrl.getGazePhase === 'function' ? snowmanCtrl.getGazePhase() : null,
+        reindeer: reindeerCtrl && typeof reindeerCtrl.getPhase === 'function' ? reindeerCtrl.getPhase() : null,
+        gazeElves: gazeElvesCtrl && typeof gazeElvesCtrl.getPhase === 'function' ? gazeElvesCtrl.getPhase() : null,
+      }),
+      reindeerDebug: () => (reindeerCtrl && typeof reindeerCtrl.getDebugPose === 'function' ? reindeerCtrl.getDebugPose() : null),
+      gazeElvesDebug: () => (gazeElvesCtrl && typeof gazeElvesCtrl.getDebugActors === 'function' ? gazeElvesCtrl.getDebugActors() : []),
       summonMoonSleigh,
       wishCount: () => (wishingStarsCtrl ? wishingStarsCtrl.count() : 0),
       elfChoirState: () => (elfChoir ? elfChoir.getState() : null),
@@ -1948,7 +2215,9 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
-        if (wishingStarsCtrl && wishingStarsCtrl.isOpen()) {
+        if (starGazingActive) {
+          exitStarGazing();
+        } else if (wishingStarsCtrl && wishingStarsCtrl.isOpen()) {
           wishingStarsCtrl.close();
         } else if (giftModal && !giftModal.classList.contains('hidden')) {
           closeGiftModal();
