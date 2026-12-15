@@ -99,7 +99,8 @@
     "walk3": "assets/santa/walk3.png",
     "walk4": "assets/santa/walk4.png",
     "bend": "assets/santa/bend.png",
-    "carry": "assets/santa/carry.png"
+    "carry": "assets/santa/carry.png",
+    "gaze": "assets/santa/gaze.png"
   },
   "blink": {
     "sit": "assets/santa/sit-blink.png",
@@ -154,6 +155,10 @@
     "carry": [
       88,
       289
+    ],
+    "gaze": [
+      101,
+      289
     ]
   },
   "hands": {
@@ -183,4 +188,11 @@
     }
   }
 };
+  global.REINDEER_ART = {
+    "walk1": "assets/reindeer/walk1.png",
+    "walk2": "assets/reindeer/walk2.png",
+    "gaze": "assets/reindeer/gaze.png",
+    "refHeight": 320,
+    "anchor": [160, 326]
+  };
 })(window);

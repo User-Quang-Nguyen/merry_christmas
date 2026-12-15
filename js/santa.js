@@ -27,6 +27,7 @@
     CARRY_GIFT: 'CARRY_GIFT',
     PRESENT_GIFT: 'PRESENT_GIFT',
     WAVE: 'WAVE',
+    GAZE_TREE: 'GAZE_TREE',
     WALK_BACK: 'WALK_BACK',
     SIT_DOWN: 'SIT_DOWN',
   });
@@ -34,13 +35,14 @@
   const TRANSITIONS = Object.freeze({
     IDLE_SITTING: ['LOOK_AT_GIFT', 'STAND_UP', 'WAVE'],
     LOOK_AT_GIFT: ['IDLE_SITTING', 'STAND_UP'],
-    STAND_UP: ['WALK_TO_GIFT'],
-    WALK_TO_GIFT: ['PICK_UP_GIFT'],
+    STAND_UP: ['WALK_TO_GIFT', 'GAZE_TREE', 'WALK_BACK', 'SIT_DOWN'],
+    WALK_TO_GIFT: ['PICK_UP_GIFT', 'GAZE_TREE', 'WALK_BACK', 'SIT_DOWN'],
     PICK_UP_GIFT: ['CARRY_GIFT'],
     CARRY_GIFT: ['PRESENT_GIFT'],
     PRESENT_GIFT: ['WAVE'],
     WAVE: ['WALK_BACK', 'IDLE_SITTING'],
-    WALK_BACK: ['SIT_DOWN'],
+    GAZE_TREE: ['WALK_BACK', 'SIT_DOWN'],
+    WALK_BACK: ['SIT_DOWN', 'WALK_TO_GIFT'],
     SIT_DOWN: ['IDLE_SITTING', 'WAVE'],
   });
 
@@ -202,6 +204,9 @@
     let clock = 0;
     let lastNow = 0;
     let destroyed = false;
+    let gazeStoryPhase = 'IDLE';
+    let gazeEarlyExit = false;
+    let activeWaitCancel = null;
 
     /* ----------------------------- state ----------------------------- */
     function setState(next) {
@@ -222,15 +227,56 @@
     }
 
     /* ----------------------------- timing ---------------------------- */
-    function tween(durationMs, update, ease = easeInOut) {
+    function tween(durationMs, update, ease = easeInOut, shouldAbort = null) {
       return new Promise((resolve) => {
         const duration = Math.max(1, reducedMotion ? Math.min(durationMs, 160) : durationMs);
-        tweens.push({ elapsed: 0, duration, update, ease, resolve });
+        tweens.push({ elapsed: 0, duration, update, ease, shouldAbort, resolve });
       });
     }
 
     function wait(ms) {
       return tween(ms, () => {}, (t) => t);
+    }
+
+    function waitCancellable(ms) {
+      return new Promise((resolve) => {
+        let done = false;
+        const tw = {
+          elapsed: 0,
+          duration: Math.max(1, ms),
+          update: () => {},
+          ease: (t) => t,
+          shouldAbort: null,
+          resolve: () => {
+            if (done) return;
+            done = true;
+            if (activeWaitCancel === cancel) activeWaitCancel = null;
+            resolve();
+          },
+        };
+        const cancel = () => {
+          if (done) return;
+          const idx = tweens.indexOf(tw);
+          if (idx !== -1) tweens.splice(idx, 1);
+          tw.resolve();
+        };
+        activeWaitCancel = cancel;
+        tweens.push(tw);
+      });
+    }
+
+    function waitUntilExit() {
+      if (gazeEarlyExit || destroyed) return Promise.resolve();
+      return new Promise((resolve) => {
+        let done = false;
+        const cancel = () => {
+          if (done) return;
+          done = true;
+          if (activeWaitCancel === cancel) activeWaitCancel = null;
+          resolve();
+        };
+        activeWaitCancel = cancel;
+      });
     }
 
     /* ---------------------------- geometry --------------------------- */
@@ -325,6 +371,9 @@
       if (blinking && blinkFrames[name] && ready(blinkFrames[name])) {
         return { img: blinkFrames[name], name };
       }
+      if (name === 'gaze' && !ready(frames.gaze)) {
+        return { img: frames.stand, name: 'stand' };
+      }
       return { img: frames[name], name };
     }
 
@@ -358,10 +407,15 @@
       // Advance tweens
       for (let i = tweens.length - 1; i >= 0; i -= 1) {
         const tw = tweens[i];
+        if (typeof tw.shouldAbort === 'function' && tw.shouldAbort()) {
+          tweens.splice(i, 1);
+          tw.resolve();
+          continue;
+        }
         tw.elapsed += dt;
-        const t = clamp(tw.elapsed / tw.duration, 0, 1);
-        tw.update(tw.ease(t), dt);
-        if (t >= 1) {
+        const rawT = clamp(tw.elapsed / tw.duration, 0, 1);
+        tw.update(tw.ease(rawT), dt, rawT);
+        if (rawT >= 1) {
           tweens.splice(i, 1);
           tw.resolve();
         }
@@ -468,12 +522,15 @@
       squashX = 1;
     }
 
-    async function walkPathN(pointsN, walkState) {
+    let gazeToken = 0;
+    let gazeChain = Promise.resolve();
+
+    async function walkPathN(pointsN, walkState, shouldAbort, walkOpts = null) {
       setState(walkState);
       const { W, Hc, H } = metrics;
       const pts = pointsN.map((p) => ({ x: p.u * W, y: p.v * Hc }));
       const total = pathLength(pts) / H;
-      if (total < 0.02) return;
+      if (total < 0.02) return true;
 
       if (reducedMotion) {
         await tween(160, (t) => { opacity = 1 - t; });
@@ -482,14 +539,83 @@
         pos.v = last.v;
         await tween(160, (t) => { opacity = t; });
         opacity = 1;
-        return;
+        return true;
       }
 
-      // Brisk little trot: duration scales with distance, kept inside the 4-5 s budget.
+      if (walkOpts && walkOpts.durationMs) {
+        // Continuous eased travel across the whole polyline for smooth story pacing
+        const segLens = [];
+        let totalPx = 0;
+        for (let i = 0; i < pts.length - 1; i += 1) {
+          const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          segLens.push(d);
+          totalPx += d;
+        }
+        if (totalPx < 1) return true;
+
+        const firstDx = pts[1].x - pts[0].x;
+        const initDir = Math.abs(firstDx) > metrics.H * 0.05 ? Math.sign(firstDx) : facing;
+        if (pose !== 'walk' || initDir !== facing) {
+          await turnTo('walk', initDir, pose === 'walk' ? 200 : 240);
+          if (typeof shouldAbort === 'function' && shouldAbort()) {
+            hop = 0;
+            return false;
+          }
+        }
+
+        let prevU = pos.u;
+        let prevV = pos.v;
+        const easeFn = typeof walkOpts.easing === 'function' ? walkOpts.easing : easeInOut;
+        await tween(
+          walkOpts.durationMs,
+          (easedT, _dt, rawT) => {
+            const targetDist = clamp(easedT, 0, 1) * totalPx;
+            let acc = 0;
+            let segIdx = segLens.length - 1;
+            let segT = 1;
+            for (let i = 0; i < segLens.length; i += 1) {
+              const sLen = segLens[i];
+              if (acc + sLen >= targetDist || i === segLens.length - 1) {
+                segIdx = i;
+                segT = sLen > 0 ? clamp((targetDist - acc) / sLen, 0, 1) : 1;
+                break;
+              }
+              acc += sLen;
+            }
+            const a = pointsN[segIdx];
+            const b = pointsN[segIdx + 1];
+            const nextU = lerp(a.u, b.u, segT);
+            const nextV = lerp(a.v, b.v, segT);
+            const stepDxPx = (nextU - prevU) * metrics.W;
+            const stepDyPx = (nextV - prevV) * metrics.Hc;
+            if (Math.abs(stepDxPx) > 0.35) {
+              facing = Math.sign(stepDxPx);
+            }
+            walkDistance += Math.hypot(stepDxPx, stepDyPx) / Math.max(1, metrics.H);
+            pos.u = nextU;
+            pos.v = nextV;
+            prevU = nextU;
+            prevV = nextV;
+            const stride = art.strideCycle || 0.6;
+            const hopEnv = Math.sin(clamp(rawT || 0, 0, 1) * Math.PI);
+            hop = Math.abs(Math.sin((walkDistance / stride) * Math.PI * 2)) * 0.011 * hopEnv;
+          },
+          easeFn,
+          shouldAbort,
+        );
+        hop = 0;
+        return !(typeof shouldAbort === 'function' && shouldAbort());
+      }
+
+      // Brisk little trot for parcel pickup/delivery: kept snappy for gift flow.
       const duration = clamp(total / 1.35, 0.55, 2.2) * 1000;
       const speed = total / duration; // H per ms
 
       for (let i = 0; i < pointsN.length - 1; i += 1) {
+        if (typeof shouldAbort === 'function' && shouldAbort()) {
+          hop = 0;
+          return false;
+        }
         const a = pointsN[i];
         const b = pointsN[i + 1];
         const dxPx = (b.u - a.u) * metrics.W;
@@ -499,6 +625,10 @@
         const dir = Math.abs(dxPx) > metrics.H * 0.05 ? Math.sign(dxPx) : facing;
         if (pose !== 'walk' || dir !== facing) {
           await turnTo('walk', dir, pose === 'walk' ? 150 : 180);
+          if (typeof shouldAbort === 'function' && shouldAbort()) {
+            hop = 0;
+            return false;
+          }
         }
         const segMs = segLen / speed;
         let prevT = 0;
@@ -517,6 +647,7 @@
         );
       }
       hop = 0;
+      return !(typeof shouldAbort === 'function' && shouldAbort());
     }
 
     /* ---------------------------- public API -------------------------- */
@@ -752,6 +883,214 @@
         }
       },
 
+      /**
+       * Full story-driven Star Gazing cycle:
+       * ENTER (delay + standUp) -> APPROACH (slow curved walk) -> LOOK_UP -> WAIT (4.9s) -> EXIT -> RESET
+       */
+      startGazeCycle(cfg) {
+        const optionsObj = typeof cfg === 'function' ? { onComplete: cfg } : (cfg || {});
+        const targetN = optionsObj.targetN || { u: 0.25, v: 0.945 };
+        const onComplete = typeof optionsObj.onComplete === 'function' ? optionsObj.onComplete : null;
+        const holdUntilExit = optionsObj.holdUntilExit !== undefined ? Boolean(optionsObj.holdUntilExit) : true;
+        const myToken = ++gazeToken;
+        gazeEarlyExit = false;
+
+        gazeChain = gazeChain.then(async () => {
+          const aborted = () => myToken !== gazeToken || destroyed || gazeEarlyExit;
+          const finishReset = () => {
+            gazeStoryPhase = 'IDLE';
+            gazeEarlyExit = false;
+            if (onComplete) onComplete();
+          };
+
+          if (myToken !== gazeToken || destroyed) {
+            finishReset();
+            return;
+          }
+
+          gazeStoryPhase = 'ENTER';
+          if (!reducedMotion) {
+            // Brief glance toward the star while still seated on the log bench
+            if (state === STATES.IDLE_SITTING) {
+              setState(STATES.LOOK_AT_GIFT);
+              glance = 1;
+            }
+            await waitCancellable(250);
+          }
+
+          if (aborted()) {
+            if (state === STATES.LOOK_AT_GIFT) {
+              glance = 0;
+              setState(STATES.IDLE_SITTING);
+            }
+            finishReset();
+            return;
+          }
+
+          if (state === STATES.LOOK_AT_GIFT) {
+            glance = 0;
+            setState(STATES.IDLE_SITTING);
+          }
+          if (state === STATES.IDLE_SITTING) {
+            await api.standUp();
+          }
+          if (myToken !== gazeToken || destroyed) {
+            finishReset();
+            return;
+          }
+
+          if (gazeEarlyExit) {
+            gazeStoryPhase = 'EXIT';
+            await api.sitDown();
+            api.finishSeated();
+            gazeStoryPhase = 'RESET';
+            finishReset();
+            return;
+          }
+
+          gazeStoryPhase = 'APPROACH';
+          const startN = { u: pos.u, v: pos.v };
+          const midN = {
+            u: lerp(startN.u, targetN.u, 0.52),
+            v: Math.max(startN.v, targetN.v) + 0.015,
+          };
+          const approached = await walkPathN(
+            [startN, midN, targetN],
+            STATES.WALK_TO_GIFT,
+            aborted,
+            { durationMs: reducedMotion ? 160 : 1850, easing: easeInOut },
+          );
+
+          if (!aborted() && approached) {
+            gazeStoryPhase = 'LOOK_UP';
+            await turnTo('gaze', 1, reducedMotion ? 100 : 280);
+            if (!aborted()) {
+              setState(STATES.GAZE_TREE);
+              breathingOn = true;
+              if (!reducedMotion) {
+                await waitCancellable(220);
+              }
+            }
+            if (!aborted()) {
+              gazeStoryPhase = 'WAIT';
+              if (holdUntilExit) {
+                await waitUntilExit();
+              } else {
+                await waitCancellable(reducedMotion ? 4500 : 4900);
+              }
+            }
+          }
+
+          if (myToken !== gazeToken || destroyed) {
+            finishReset();
+            return;
+          }
+
+          gazeStoryPhase = 'EXIT';
+          if (!reducedMotion && state === STATES.GAZE_TREE) {
+            await wait(1350);
+          }
+          const g = seatGeometry();
+          const curN = { u: pos.u, v: pos.v };
+          const fullDist = Math.max(0.02, Math.hypot((targetN.u - g.stand.u) * metrics.W, (targetN.v - g.stand.v) * metrics.Hc));
+          const curDist = Math.hypot((curN.u - g.stand.u) * metrics.W, (curN.v - g.stand.v) * metrics.Hc);
+          const exitWalkMs = reducedMotion ? 160 : clamp((curDist / fullDist) * 1900, 900, 2100);
+
+          if (curDist > metrics.H * 0.08 && (state === STATES.GAZE_TREE || state === STATES.WALK_TO_GIFT || state === STATES.STAND_UP)) {
+            const retMidN = {
+              u: lerp(curN.u, g.stand.u, 0.5),
+              v: Math.max(curN.v, g.stand.v) + 0.014,
+            };
+            await walkPathN(
+              [curN, retMidN, g.stand],
+              STATES.WALK_BACK,
+              () => myToken !== gazeToken || destroyed,
+              { durationMs: exitWalkMs, easing: easeInOut },
+            );
+          }
+
+          if (myToken !== gazeToken || destroyed) {
+            finishReset();
+            return;
+          }
+
+          if (state === STATES.WALK_BACK || state === STATES.STAND_UP || state === STATES.GAZE_TREE || state === STATES.WALK_TO_GIFT) {
+            await api.sitDown();
+            api.finishSeated();
+          }
+          gazeStoryPhase = 'RESET';
+          finishReset();
+        });
+        return gazeChain;
+      },
+
+      requestEarlyGazeExit() {
+        if (gazeStoryPhase === 'IDLE' || gazeStoryPhase === 'EXIT' || gazeStoryPhase === 'RESET') return;
+        gazeEarlyExit = true;
+        if (typeof activeWaitCancel === 'function') {
+          activeWaitCancel();
+        }
+      },
+
+      getGazePhase() {
+        return gazeStoryPhase;
+      },
+
+      /**
+       * Stand up from the log bench, walk to targetN near the tree, and gaze upward.
+       */
+      enterGaze(targetN = { u: 0.23, v: 0.92 }) {
+        const myToken = ++gazeToken;
+        gazeChain = gazeChain.then(async () => {
+          if (myToken !== gazeToken || destroyed) return;
+          if (state === STATES.LOOK_AT_GIFT) setState(STATES.IDLE_SITTING);
+          if (state === STATES.IDLE_SITTING) {
+            await api.standUp();
+          }
+          if (myToken !== gazeToken || destroyed) return;
+
+          const startN = { u: pos.u, v: pos.v };
+          const completed = await walkPathN(
+            [startN, targetN],
+            STATES.WALK_TO_GIFT,
+            () => myToken !== gazeToken || destroyed,
+          );
+          if (!completed || myToken !== gazeToken || destroyed) return;
+
+          await turnTo('gaze', 1, reducedMotion ? 100 : 180);
+          if (myToken !== gazeToken || destroyed) return;
+          setState(STATES.GAZE_TREE);
+          breathingOn = true;
+        });
+        return gazeChain;
+      },
+
+      /**
+       * Leave Star Gazing Mode: walk back to the log bench and sit down cleanly.
+       */
+      exitGaze() {
+        const myToken = ++gazeToken;
+        gazeChain = gazeChain.then(async () => {
+          if (myToken !== gazeToken || destroyed) return;
+          if (state === STATES.IDLE_SITTING) return;
+          const g = seatGeometry();
+          const curN = { u: pos.u, v: pos.v };
+          if (state === STATES.GAZE_TREE || state === STATES.WALK_TO_GIFT || state === STATES.STAND_UP) {
+            await walkPathN(
+              [curN, g.stand],
+              STATES.WALK_BACK,
+              () => myToken !== gazeToken || destroyed,
+            );
+          }
+          if (myToken !== gazeToken || destroyed) return;
+          if (state === STATES.WALK_BACK) {
+            await api.sitDown();
+            api.finishSeated();
+          }
+        });
+        return gazeChain;
+      },
+
       /** Re-anchor after a resize (positions are normalized, only size changes). */
       relayout() {
         measure();
@@ -765,6 +1104,7 @@
 
       destroy() {
         destroyed = true;
+        if (typeof activeWaitCancel === 'function') activeWaitCancel();
         tweens.length = 0;
       },
     };

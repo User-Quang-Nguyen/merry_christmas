@@ -1319,6 +1319,74 @@
     });
   }
 
+  /**
+   * Plays a warm shimmering celestial chord when entering Star Gazing Mode.
+   */
+  function playStarGazingEnter() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.015;
+      const notes = ['C5', 'E5', 'G5', 'B5', 'D6', 'G6'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        const pan = -0.35 + (i / (notes.length - 1)) * 0.7;
+        const isTop = i >= notes.length - 2;
+        playMusicBoxTone(
+          freq,
+          now + i * 0.07,
+          isTop ? 1.9 : 1.35,
+          isTop ? 0.145 : 0.115,
+          pan,
+          sfxGain
+        );
+      }
+
+      // Delicate starlight sparkle shimmer
+      const dur = 0.07;
+      const len = Math.max(48, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let s = 0; s < len; s++) {
+        ch[s] = (Math.random() * 2 - 1) * Math.pow(1 - s / len, 2.3);
+      }
+      const nSrc = audioCtx.createBufferSource();
+      nSrc.buffer = buf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 5100;
+      bp.Q.value = 4.4;
+      const ng = audioCtx.createGain();
+      ng.gain.value = 0.025;
+      nSrc.connect(bp);
+      bp.connect(ng);
+      ng.connect(sfxGain);
+      nSrc.start(now + 0.12);
+      nSrc.onended = function () {
+        try {
+          nSrc.disconnect();
+          bp.disconnect();
+          ng.disconnect();
+        } catch (_) {}
+      };
+    });
+  }
+
+  /**
+   * Plays a quiet, gentle descending celesta sigh when leaving Star Gazing Mode.
+   */
+  function playStarGazingExit() {
+    withSfxReady(function (audioCtx) {
+      const now = audioCtx.currentTime + 0.01;
+      const notes = ['G6', 'D6', 'B5', 'G5'];
+      for (let i = 0; i < notes.length; i++) {
+        const freq = NOTE_FREQ[notes[i]];
+        if (!freq) continue;
+        const pan = 0.25 - (i / (notes.length - 1)) * 0.5;
+        playMusicBoxTone(freq, now + i * 0.06, 0.85, i === 0 ? 0.085 : 0.105, pan, sfxGain);
+      }
+    });
+  }
+
   global.MusicBox = {
     tryAutoplay: tryAutoplay,
     start: start,
@@ -1333,6 +1401,8 @@
     playSurpriseBoop: playSurpriseBoop,
     playHangOrnament: playHangOrnament,
     playStarWaveChime: playStarWaveChime,
+    playStarGazingEnter: playStarGazingEnter,
+    playStarGazingExit: playStarGazingExit,
     playSleighBells: playSleighBells,
     playWishLaunchChime: playWishLaunchChime,
     playSnowmanChime: playSnowmanChime,

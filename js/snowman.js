@@ -39,6 +39,28 @@
     COOLDOWN: 'COOLDOWN',
   });
 
+  const GAZE_PHASES = Object.freeze({
+    IDLE: 'IDLE',
+    ENTER: 'ENTER',
+    APPROACH: 'APPROACH',
+    LOOK_UP: 'LOOK_UP',
+    WAIT: 'WAIT',
+    EXIT: 'EXIT',
+    RESET: 'RESET',
+  });
+
+  const GAZE_TIMING = Object.freeze({
+    delay: 0.65,
+    enterDur: 1.25,
+    approachDur: 1.35,
+    lookUpDur: 0.70,
+    waitDur: 4.90,
+    exitDelay: 0.70,
+    exitBeat: 0.30,
+    exitWalkDur: 2.30,
+    reducedWait: 4.50,
+  });
+
   const T_ANTICIPATION_END = 360;
   const T_PACK_SFX = 480;
   const T_CREATE_END = 1200;
@@ -566,6 +588,13 @@
     if (!triggerEl || !rigCanvas || !fxCanvas) {
       return {
         trigger: () => false,
+        startGazeCycle: (cfg) => {
+          if (cfg && typeof cfg.onComplete === 'function') cfg.onComplete();
+        },
+        requestEarlyGazeExit: () => {},
+        setGazing: () => {},
+        isGazing: () => false,
+        getGazePhase: () => GAZE_PHASES.IDLE,
         relayout: () => {},
         destroy: () => {},
         getState: () => STATES.IDLE,
@@ -620,6 +649,22 @@
     let nextTiltIn = 6.5;
     let tiltTimer = 0;
     let tiltDir = 1;
+
+    // Star Gazing Mode state (synchronized JS story timeline)
+    let gazingMode = false;
+    let gazePhase = GAZE_PHASES.IDLE;
+    let gazeSubPhase = 'idle';
+    let gazeSubElapsed = 0;
+    let gazeTravelElapsed = 0;
+    let gazeTravelT = 0;
+    let gazeExitStartT = 0;
+    let gazeActiveExitDur = GAZE_TIMING.exitWalkDur;
+    let gazeHopSpeed = 0;
+    let gazeBlend = 0;
+    let gazeHopClock = 0;
+    let gazeHoldUntilExit = true;
+    let gazeExitDelayRemaining = 0;
+    let gazeCompleteCb = null;
 
     // Rig local particles
     const hoverSparks = [];
@@ -699,6 +744,31 @@
         fxCanvas.width = targetFW;
         fxCanvas.height = targetFH;
       }
+      if (gazePhase !== GAZE_PHASES.IDLE) {
+        applyGazeTransform();
+      }
+    }
+
+    function computeGazeOffset() {
+      const tr = treeWrapEl ? treeWrapEl.getBoundingClientRect() : null;
+      const vw = global.innerWidth || 1280;
+      const vh = global.innerHeight || 720;
+      const treeH = tr && tr.height > 40 ? tr.height : Math.min(vh * 0.7, 710);
+      if (vw <= 768) {
+        return { dx: -vw * 0.10, dy: vh * 0.022 };
+      }
+      return { dx: treeH * 0.30, dy: treeH * 0.025 };
+    }
+
+    function applyGazeTransform() {
+      if (gazePhase === GAZE_PHASES.IDLE && gazeTravelT <= 0.0005) {
+        triggerEl.style.transform = '';
+        return;
+      }
+      const off = computeGazeOffset();
+      const x = off.dx * gazeTravelT;
+      const y = off.dy * gazeTravelT;
+      triggerEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
     }
 
     function computeTrajectory() {
@@ -1067,6 +1137,21 @@
         if (blinkTimer > 0) {
           const u = 1 - blinkTimer / 0.14;
           pose.blink = Math.max(pose.blink, Math.sin(Math.PI * u));
+        }
+      }
+
+      if ((gazeBlend > 0.001 || gazeHopSpeed > 0.005) && state === STATES.IDLE) {
+        const g = gazeBlend;
+        const gazeDir = snowmanOnLeft ? 1 : -1;
+        if (gazeHopSpeed > 0.005 && !reducedMotion) {
+          pose.bodyY -= Math.abs(Math.sin(gazeHopClock * Math.PI * 3.0)) * 7.5 * gazeHopSpeed;
+        }
+        pose.headRot = lerp(pose.headRot, 11.0 * DEG * gazeDir, g);
+        pose.torsoRot -= 2.0 * DEG * gazeDir * g;
+        pose.leftArmRot += 13 * DEG * g;
+        pose.rightArmRot -= 13 * DEG * g;
+        if (pose.blink > 0.05) {
+          pose.happyBlink = true;
         }
       }
 
@@ -1509,7 +1594,9 @@
     }
 
     function needsLoop() {
-      if (destroyed || !layers) return false;
+      if (destroyed) return false;
+      if (gazePhase !== GAZE_PHASES.IDLE || gazeBlend > 0.001) return true;
+      if (!layers) return false;
       if (state !== STATES.IDLE) return true;
       if (snowfallActive || snowflakes.length > 0) return true;
       if (fxParticles.length > 0 || fxFlashes.length > 0 || fxRings.length > 0) return true;
@@ -1572,6 +1659,102 @@
         }
       } else {
         idleBlend = Math.max(0, idleBlend - dt * 5);
+      }
+
+      if (gazePhase !== GAZE_PHASES.IDLE) {
+        if (reducedMotion) {
+          gazeSubElapsed += dt;
+          if (gazeSubPhase === 'reduced_wait') {
+            gazeBlend = 1;
+            gazePhase = GAZE_PHASES.WAIT;
+            if (!gazeHoldUntilExit && gazeSubElapsed >= GAZE_TIMING.reducedWait) {
+              gazePhase = GAZE_PHASES.RESET;
+              resetGazeState(true);
+            }
+          }
+        } else if (gazePhase === GAZE_PHASES.ENTER || gazePhase === GAZE_PHASES.APPROACH) {
+          if (gazeSubPhase === 'delay') {
+            gazeSubElapsed += dt;
+            gazeTravelT = 0;
+            gazeHopSpeed = 0;
+            if (gazeSubElapsed >= GAZE_TIMING.delay) {
+              gazeSubPhase = 'travel';
+              gazeTravelElapsed = 0;
+              gazeHopClock = 0;
+            }
+          } else {
+            gazeTravelElapsed += dt;
+            gazeHopClock += dt;
+            const totalDur = GAZE_TIMING.enterDur + GAZE_TIMING.approachDur;
+            const rawU = clamp(gazeTravelElapsed / totalDur, 0, 1);
+            gazeTravelT = easeInOutCubic(rawU);
+            gazeHopSpeed = Math.sin(rawU * Math.PI);
+            gazePhase = gazeTravelElapsed < GAZE_TIMING.enterDur
+              ? GAZE_PHASES.ENTER
+              : GAZE_PHASES.APPROACH;
+            applyGazeTransform();
+            if (rawU >= 1) {
+              gazeTravelT = 1;
+              gazeHopSpeed = 0;
+              applyGazeTransform();
+              gazePhase = GAZE_PHASES.LOOK_UP;
+              gazeSubPhase = 'look_up';
+              gazeSubElapsed = 0;
+            }
+          }
+        } else if (gazePhase === GAZE_PHASES.LOOK_UP) {
+          gazeSubElapsed += dt;
+          gazeHopSpeed = 0;
+          const u = clamp(gazeSubElapsed / GAZE_TIMING.lookUpDur, 0, 1);
+          gazeBlend = easeInOutCubic(u);
+          if (u >= 1) {
+            gazeBlend = 1;
+            gazePhase = GAZE_PHASES.WAIT;
+            gazeSubPhase = 'wait';
+            gazeSubElapsed = 0;
+          }
+        } else if (gazePhase === GAZE_PHASES.WAIT) {
+          gazeSubElapsed += dt;
+          gazeBlend = 1;
+          gazeHopSpeed = 0;
+          if (!gazeHoldUntilExit && gazeSubElapsed >= GAZE_TIMING.waitDur) {
+            gazeExitStartT = gazeTravelT;
+            gazeActiveExitDur = GAZE_TIMING.exitWalkDur;
+            gazePhase = GAZE_PHASES.EXIT;
+            gazeSubPhase = 'beat';
+            gazeSubElapsed = 0;
+          }
+        } else if (gazePhase === GAZE_PHASES.EXIT) {
+          if (gazeExitDelayRemaining > 0) {
+            gazeExitDelayRemaining = Math.max(0, gazeExitDelayRemaining - dt);
+            gazeBlend = 1;
+            gazeHopSpeed = 0;
+          } else {
+            gazeSubElapsed += dt;
+            if (gazeSubPhase === 'beat') {
+              const u = clamp(gazeSubElapsed / GAZE_TIMING.exitBeat, 0, 1);
+              gazeBlend = 1 - easeInOutCubic(u);
+              gazeHopSpeed = 0;
+              if (u >= 1) {
+                gazeBlend = 0;
+                gazeSubPhase = 'exit_walk';
+                gazeSubElapsed = 0;
+                gazeHopClock = 0;
+              }
+            } else if (gazeSubPhase === 'exit_walk') {
+              gazeHopClock += dt;
+              const u = clamp(gazeSubElapsed / gazeActiveExitDur, 0, 1);
+              const e = easeInOutCubic(u);
+              gazeTravelT = lerp(gazeExitStartT, 0, e);
+              gazeHopSpeed = Math.sin(u * Math.PI) * 0.85;
+              applyGazeTransform();
+              if (u >= 1) {
+                gazePhase = GAZE_PHASES.RESET;
+                resetGazeState(true);
+              }
+            }
+          }
+        }
       }
 
       // Desktop hover sparkles
@@ -1823,7 +2006,7 @@
     }
 
     function trigger() {
-      if (destroyed || state !== STATES.IDLE) return false;
+      if (destroyed || state !== STATES.IDLE || gazingMode) return false;
       if (isBusyFn()) return false;
 
       onInteract();
@@ -1912,8 +2095,102 @@
       snowflakes.length = 0;
     }
 
+    function resetGazeState(notify) {
+      gazingMode = false;
+      gazePhase = GAZE_PHASES.IDLE;
+      gazeSubPhase = 'idle';
+      gazeSubElapsed = 0;
+      gazeTravelElapsed = 0;
+      gazeTravelT = 0;
+      gazeExitStartT = 0;
+      gazeHopSpeed = 0;
+      gazeBlend = 0;
+      gazeExitDelayRemaining = 0;
+      triggerEl.classList.remove('is-gazing');
+      triggerEl.style.transform = '';
+      drawRig();
+      const cb = gazeCompleteCb;
+      gazeCompleteCb = null;
+      if (notify && typeof cb === 'function') {
+        cb();
+      }
+    }
+
+    function startGazeCycle(cfg) {
+      if (destroyed) {
+        if (cfg && typeof cfg.onComplete === 'function') cfg.onComplete();
+        return;
+      }
+      const optionsObj = typeof cfg === 'function' ? { onComplete: cfg } : (cfg || {});
+      gazeCompleteCb = typeof optionsObj.onComplete === 'function' ? optionsObj.onComplete : null;
+      gazeHoldUntilExit = optionsObj.holdUntilExit !== undefined ? Boolean(optionsObj.holdUntilExit) : true;
+      gazingMode = true;
+
+      const sr = triggerEl.getBoundingClientRect();
+      const tr = treeWrapEl ? treeWrapEl.getBoundingClientRect() : null;
+      snowmanOnLeft = !(tr && tr.width > 0) || (sr.left + sr.width * 0.5) <= (tr.left + tr.width * 0.5);
+
+      triggerEl.classList.add('is-gazing');
+      gazeSubElapsed = 0;
+      gazeTravelElapsed = 0;
+      gazeTravelT = 0;
+      gazeHopSpeed = 0;
+      gazeHopClock = 0;
+      gazeExitDelayRemaining = 0;
+
+      if (reducedMotion) {
+        gazeBlend = 1;
+        gazePhase = GAZE_PHASES.WAIT;
+        gazeSubPhase = 'reduced_wait';
+        drawRig();
+        ensureLoop();
+        return;
+      }
+
+      gazeBlend = 0;
+      gazePhase = GAZE_PHASES.ENTER;
+      gazeSubPhase = 'delay';
+      applyGazeTransform();
+      drawRig();
+      ensureLoop();
+    }
+
+    function requestEarlyGazeExit() {
+      if (destroyed || gazePhase === GAZE_PHASES.IDLE || gazePhase === GAZE_PHASES.EXIT || gazePhase === GAZE_PHASES.RESET) {
+        return;
+      }
+      if (reducedMotion) {
+        gazePhase = GAZE_PHASES.RESET;
+        resetGazeState(true);
+        return;
+      }
+      if (gazePhase === GAZE_PHASES.ENTER && gazeSubPhase === 'delay') {
+        resetGazeState(true);
+        return;
+      }
+      const wasGazing = gazePhase === GAZE_PHASES.LOOK_UP || gazePhase === GAZE_PHASES.WAIT;
+      gazeExitStartT = gazeTravelT;
+      gazeActiveExitDur = clamp(gazeTravelT * GAZE_TIMING.exitWalkDur, 1.0, GAZE_TIMING.exitWalkDur + 0.25);
+      gazeExitDelayRemaining = wasGazing ? GAZE_TIMING.exitDelay : 0;
+      gazePhase = GAZE_PHASES.EXIT;
+      gazeSubElapsed = 0;
+      gazeSubPhase = gazeBlend > 0.05 ? 'beat' : 'exit_walk';
+      ensureLoop();
+    }
+
+    function setGazing(active) {
+      if (active) startGazeCycle();
+      else requestEarlyGazeExit();
+    }
+
     return {
+      GAZE_PHASES,
       trigger,
+      startGazeCycle,
+      requestEarlyGazeExit,
+      setGazing,
+      isGazing: () => gazePhase !== GAZE_PHASES.IDLE,
+      getGazePhase: () => gazePhase,
       relayout,
       destroy,
       getState: () => state,
@@ -1926,7 +2203,7 @@
         snowflakeTypesSeen: Array.from(metricTypesSeen),
         viewportCovered: metricBounds ? { ...metricBounds } : null,
       }),
-      isBusy: () => state !== STATES.IDLE,
+      isBusy: () => state !== STATES.IDLE || gazePhase !== GAZE_PHASES.IDLE,
     };
   }
 

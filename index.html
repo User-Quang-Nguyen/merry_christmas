@@ -100,7 +100,7 @@
   <!-- Main Multi-Layer Parallax Cinema Frame -->
   <main id="miracle-viewport" class="miracle-viewport">
     <div id="camera-rig" class="camera-rig">
-      <!-- Depth Layer 1: Starry Midnight Sky, Aurora Borealis & Open Snowy Clearing Backdrop -->
+      <!-- Depth Layer 1: Starry Midnight Sky & Open Snowy Clearing Backdrop -->
       <div class="parallax-layer layer-backdrop" data-depth="0.014" aria-hidden="true">
         <img
           src="assets/scene/bg-open-clearing.png"
@@ -109,7 +109,6 @@
           decoding="async"
           fetchpriority="high"
         />
-        <canvas id="aurora-canvas" class="aurora-canvas" aria-hidden="true"></canvas>
         <div class="clearing-ambient-glow"></div>
       </div>
 
@@ -204,34 +203,6 @@
               </g>
             </svg>
 
-            <!-- Foreground snow-capped rustic wooden lantern post -->
-            <div class="pathway-post pathway-post--near">
-              <span class="pathway-post-snowlight"></span>
-              <svg class="pathway-post-svg" viewBox="0 0 64 104" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="cabinPostWoodNear" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#6b4a33" />
-                    <stop offset="55%" stop-color="#533725" />
-                    <stop offset="100%" stop-color="#362216" />
-                  </linearGradient>
-                </defs>
-                <!-- Soft cool shadow + snow mound at post base -->
-                <ellipse cx="24" cy="97" rx="14" ry="4.2" fill="rgba(14, 30, 52, 0.36)" />
-                <path d="M 13 96 Q 24 91 35 96 Q 24 100 13 96 Z" fill="#dce7f4" opacity="0.88" />
-                <!-- Rustic timber post -->
-                <rect x="20" y="23" width="8.5" height="73" rx="2" fill="url(#cabinPostWoodNear)" />
-                <path d="M 22.5 29 L 22.5 89" stroke="rgba(255,220,185,0.14)" stroke-width="1" />
-                <!-- Wrought-iron shepherd's hook -->
-                <path d="M 25 27 Q 41 12 46 25 Q 47.5 29.5 44 31.5" stroke="#2b272c" stroke-width="2.6" stroke-linecap="round" fill="none" />
-                <!-- Rounded snow cap on top of post -->
-                <path d="M 18 23.5 C 18.5 18.5, 29.8 18.5, 30.2 23.5 C 28 25.5, 20.2 25.5, 18 23.5 Z" fill="#eef4fb" />
-              </svg>
-              <div class="pathway-post-lantern-wrap">
-                <span class="pathway-lantern-glow"></span>
-                <img src="assets/scene/prop-lantern.png" alt="" class="pathway-post-lantern" decoding="async" />
-              </div>
-            </div>
-
             <!-- Midground smaller snow-capped wooden lantern post near cabin approach -->
             <div class="pathway-post pathway-post--far">
               <span class="pathway-post-snowlight"></span>
@@ -272,24 +243,8 @@
         </div>
       </div>
 
-      <!-- Editorial Postcard Masthead (nestled in the starlit clearing sky) -->
-      <header class="postcard-masthead parallax-layer" data-depth="0.022">
-        <div class="masthead-ornament" aria-hidden="true">
-          <span class="ornament-rule"></span>
-          <svg class="ornament-star" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L13.9 9.6L21.5 11.5L13.9 13.4L12 21L10.1 13.4L2.5 11.5L10.1 9.6L12 2Z" fill="#E7BD73" />
-          </svg>
-          <span class="ornament-rule"></span>
-        </div>
-        <p class="masthead-eyebrow">A LITTLE CHRISTMAS MIRACLE</p>
-        <h1 class="masthead-title">Phép Màu Nhỏ <em>Đêm Giáng Sinh</em></h1>
-        <p class="masthead-subtitle">
-          Chạm nhẹ vào một gói quà dưới tán thông tuyết để mở lá thư và món quà dành riêng cho bạn
-        </p>
-        <p id="masthead-finale" class="masthead-finale" role="status" aria-live="polite" hidden>
-          Những món quà đã được trao đi, nhưng phép màu Giáng sinh vẫn còn ở lại. Chúc bạn một mùa Giáng sinh thật an lành và hạnh phúc!
-        </p>
-      </header>
+      <!-- Star Gazing Mode Ambient Dimming Veil (dims sky/forest/cabin while spotlighting tree & characters) -->
+      <div id="star-gazing-veil" class="star-gazing-veil" aria-hidden="true"></div>
 
       <!-- Depth Layer 3 & 4: Unified Woodland Clearing Stage (Snowdrift + Hero Tree + Lantern + Organic Gift Cluster) -->
       <section class="clearing-stage parallax-layer" data-depth="0.046" aria-label="Khu rừng thông và sáu gói quà Giáng Sinh">
@@ -298,6 +253,9 @@
           <img src="assets/scene/fg-snowdrift.png" alt="" class="snowdrift-img" decoding="async" />
           <div class="snowdrift-warm-spill"></div>
         </div>
+
+        <!-- Back Depth Layer for Tiny Santas approaching behind outer tree flanks -->
+        <canvas id="gaze-elves-back-canvas" class="gaze-elves-canvas gaze-elves-canvas--back" aria-hidden="true"></canvas>
 
         <!-- Unified Coordinate Anchor locking Midground Props, Tree, Lantern & 6 Parcels to the Snowbank -->
         <div class="clearing-anchor">
@@ -487,6 +445,9 @@
             <div id="santa-actor" class="santa-actor hidden" data-state="IDLE_SITTING" aria-hidden="true">
               <canvas class="santa-canvas"></canvas>
             </div>
+            <div id="reindeer-actor" class="reindeer-actor hidden" aria-hidden="true">
+              <canvas id="reindeer-canvas" class="reindeer-canvas"></canvas>
+            </div>
 
             <!-- Back-Left: Tall Alpine Emerald Velvet Parcel -->
             <button
@@ -591,6 +552,9 @@
             </button>
           </div>
         </div>
+
+        <!-- Front Depth Layer for Tiny Santas entering across the full viewport -->
+        <canvas id="gaze-elves-canvas" class="gaze-elves-canvas gaze-elves-canvas--front" aria-hidden="true"></canvas>
       </section>
 
       <!-- Depth Layer 5: Foreground Framing Snow-Laden Pine Boughs -->
@@ -621,6 +585,9 @@
 
   <!-- Full-Viewport Magical Snowman Fireworks & Snowfall Overlay -->
   <canvas id="snowman-fx-canvas" class="snowman-fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Star Gazing Mode Click-to-Exit Layer (locks scene objects while keeping #music-toggle interactive) -->
+  <div id="star-gazing-exit-layer" class="star-gazing-exit-layer" aria-hidden="true"></div>
 
   <!-- Personalized Christmas Letter & Keepsake Postcard Reveal -->
   <div
@@ -845,6 +812,7 @@
   <script src="js/cabinPeek.js" defer></script>
   <script src="js/elfChoir.js" defer></script>
   <script src="js/snowman.js" defer></script>
+  <script src="js/reindeer.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>
